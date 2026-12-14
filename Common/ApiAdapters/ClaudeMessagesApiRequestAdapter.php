@@ -219,10 +219,7 @@ class ClaudeMessagesApiRequestAdapter implements HttpRequestAdapterInterface, Ht
 
             $properties = empty($arguments) ? new \stdClass() : $arguments;
 
-            $description = $tool->getDescription();
-            if ($rules = $tool->getRules()) {
-                $description .= "\n\n" . $rules;
-            }
+            $description = $this->buildToolDescription($tool);
 
             $toolSchema = [
                 'name' => $tool->getName(),

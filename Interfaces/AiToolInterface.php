@@ -72,10 +72,47 @@ interface AiToolInterface extends iCanBeConvertedToUxon, WorkbenchDependantInter
     public function getAliasWithNamespace() : string;
 
     /**
-     * 
+     * Returns the normal description without availability checks or usage rules.
+     *
+     * Adapters decide how to combine it with getRules() or getDisabledReason().
+     *
      * @return string|null
      */
     public function getDescription() : ?string;
+
+    /**
+     * Marks this tool unavailable with an explanation the LLM can give to the user.
+     *
+     * The disabled flag can also be configured with the boolean UXON property
+     * `disabled`. This is not an authorization check. Enabling the tool clears
+     * its disabled reason.
+     *
+     * @param bool $trueOrFalse
+     * @param string|null $reason What is missing and how to make the tool available.
+     * @return AiToolInterface
+     */
+    public function setDisabled(bool $trueOrFalse, ?string $reason = null) : AiToolInterface;
+
+    /**
+     * Checks whether the tool is unavailable.
+     *
+     * Optional tools should override this method to check their prerequisites,
+     * call setDisabled() with an actionable reason, and return the parent state.
+     * Recoverable prerequisite failures must be logged rather than thrown.
+     *
+     * @return bool
+     */
+    public function isDisabled() : bool;
+
+    /**
+     * Returns the reason recorded by setDisabled(), or null when enabled.
+     *
+     * Call isDisabled() first to evaluate a tool's optional prerequisites.
+     * Adapters can include this reason so the LLM can explain how to enable the tool.
+     *
+     * @return string|null
+     */
+    public function getDisabledReason() : ?string;
 
     /**
      * @return DataTypeInterface
@@ -85,8 +122,9 @@ interface AiToolInterface extends iCanBeConvertedToUxon, WorkbenchDependantInter
     /**
      * Returns important rules the LLM must know to use this tool.
      *
-     * These rules will always be included in the tool description even if not explicitly added by the designer of
-     * the agent.
+     * Adapters include these rules alongside the description for enabled tools, even
+     * if not explicitly added by the agent designer. For disabled tools, adapters
+     * present getDisabledReason() instead and do not evaluate these rules.
      *
      * @return string|null
      */

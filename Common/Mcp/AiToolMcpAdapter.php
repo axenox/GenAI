@@ -40,9 +40,14 @@ class AiToolMcpAdapter
     public function createDefinition() : Tool
     {
         $description = trim((string) $this->tool->getDescription());
-        $rules = trim((string) $this->tool->getRules());
-        if ($rules !== '') {
-            $description = trim($description . "\n\n" . $rules);
+        if ($this->tool->isDisabled()) {
+            $description = trim('WARNING: this tool is disabled because ' . $this->tool->getDisabledReason()
+                . "\n\n" . $description);
+        } else {
+            $rules = trim((string) $this->tool->getRules());
+            if ($rules !== '') {
+                $description = trim($description . "\n\n" . $rules);
+            }
         }
 
         return new Tool(

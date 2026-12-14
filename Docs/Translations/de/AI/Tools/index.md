@@ -100,6 +100,48 @@ Eine Definition wählt ihren Prototyp über `alias` oder `class` aus und kann di
 
 Werden `arguments` weggelassen, kommen die integrierten Argumentvorlagen zum Einsatz. Überschreiben Sie diese nur, wenn der Agent eine spezifischere Terminologie, Beispiele oder ein eingeschränktes Schema benötigt. Die Tool-Anweisungen sollten außerdem angeben, wann ein Aufruf verpflichtend ist, zum Beispiel: „Lesen Sie die Objektdefinition, bevor Sie UXON vorschlagen, das auf dessen Attribute verweist.“
 
+### Verfuegbarkeit optionaler Tools
+
+Jedes Tool bietet `setDisabled(bool $trueOrFalse, ?string $reason = null)`, `isDisabled()`
+und `getDisabledReason()` ueber `AiToolInterface`. `AbstractAiTool` implementiert
+die Methoden, sodass bestehende Tools ohne Aenderungen aktiviert bleiben.
+Mit `"disabled": true` in der UXON-Definition kann ein Tool voruebergehend
+deaktiviert werden, ohne seine Konfiguration zu entfernen. Die boolesche Eigenschaft
+`disabled` hat den Standardwert `false`. Setzen Sie sie auf `false` oder entfernen
+Sie sie aus der Konfiguration, um normale Verfuegbarkeitspruefungen wieder zuzulassen.
+Ein eigener Deaktivierungsgrund kann ueber die PHP-Methode angegeben werden.
+
+Optionale Tools pruefen ihre Voraussetzungen in `isDisabled()` und speichern mit
+`setDisabled(true, $reason)`, was fehlt und wie das Tool aktiviert werden kann:
+
+```php
+public function isDisabled(): bool
+{
+    if (! parent::isDisabled() && ! $this->hasRequiredConnection()) {
+        $this->setDisabled(true, 'the API connection is missing. Configure it to enable this tool.');
+    }
+    return parent::isDisabled();
+}
+```
+
+`hasRequiredConnection()` steht hier fuer eine Pruefung des optionalen Tools.
+Behandelbare Initialisierungsfehler werden protokolliert, statt sie aus der
+Verfuegbarkeitspruefung zu werfen. Vor `getDisabledReason()` wird `isDisabled()`
+aufgerufen, um Voraussetzungen zu pruefen. `setDisabled(false)` aktiviert das
+Tool und entfernt den bisherigen Grund.
+
+`getDescription()`, `getRules()` und `getDisabledReason()` liefern getrennte
+Metadaten. Das Lesen der normalen Beschreibung prueft weder die Verfuegbarkeit
+noch fuegt es andere Metadaten hinzu. Die LLM- und MCP-Adapter rufen `isDisabled()`
+auf und entscheiden ueber die Zusammenstellung: Bei aktivierten Tools folgen die
+Regeln auf die Beschreibung. Bei deaktivierten Tools steht eine Warnung mit dem
+Grund vor der normalen Beschreibung, ohne `getRules()` aufzurufen. Tools bleiben
+sichtbar, damit das Modell fehlende Voraussetzungen erklaeren kann. Dies gilt auch
+fuer Tools, die `getRules()` ohne Elternaufruf ueberschreiben; der Hinweis haengt
+nicht von geerbten Regeln ab. Verfuegbarkeit ist ein
+Hinweis, keine Berechtigungsgrenze: Validierung und Berechtigungen bei der
+Ausfuehrung bleiben unveraendert.
+
 ### Gemeinsame Argumentbindung
 
 Suchargumente, die Zahlen akzeptieren, suchen nach deren Textdarstellung. Übergeben Sie eine Zeichenkette, wenn die genaue Schreibweise wichtig ist, zum Beispiel `00123` oder `12.50`. Um ein Suchargument auf einen bestimmten Typ zu beschränken, konfigurieren Sie `data_type` oder geben Sie ein eigenes Schema unter `custom_properties.json_schema` an.

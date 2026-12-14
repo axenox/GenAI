@@ -97,6 +97,45 @@ A definition selects its prototype with `alias` or `class` and can override the 
 
 The built-in argument templates are used when `arguments` is omitted. Override them only when the agent needs more specific terminology, examples, or a restricted schema. Tool instructions should also state when a call is mandatory, for example: "Read the object definition before proposing UXON that references its attributes."
 
+### Optional tool availability
+
+Every tool exposes `setDisabled(bool $trueOrFalse, ?string $reason = null)`, `isDisabled()`,
+and `getDisabledReason()` through `AiToolInterface`. `AbstractAiTool` supplies the
+default implementation, so existing tools remain enabled without changes.
+To temporarily disable a configured tool without removing it, add `"disabled": true`
+to its UXON definition. The boolean `disabled` property defaults to `false`.
+Set it to `false` or remove it from the configuration to restore normal availability
+checks. A custom disabled reason can be supplied through the PHP method.
+
+Optional tools should check prerequisites in `isDisabled()` and use
+`setDisabled(true, $reason)` to record what is missing and how to enable the tool:
+
+```php
+public function isDisabled(): bool
+{
+    if (! parent::isDisabled() && ! $this->hasRequiredConnection()) {
+        $this->setDisabled(true, 'the API connection is missing. Configure it to enable this tool.');
+    }
+    return parent::isDisabled();
+}
+```
+
+`hasRequiredConnection()` above represents a check implemented by the optional tool.
+Log recoverable initialization failures instead of throwing them from availability
+checks. Call `isDisabled()` before reading `getDisabledReason()` to evaluate prerequisites.
+`setDisabled(false)` enables the tool and clears the previous reason.
+
+`getDescription()`, `getRules()` and `getDisabledReason()` provide separate metadata.
+Reading the normal description does not check availability or append other metadata.
+The LLM and MCP adapters call `isDisabled()` and decide how to bundle the metadata:
+enabled tools advertise their description followed by their rules; disabled tools
+advertise a warning with the disabled reason followed by the normal description,
+without calling `getRules()`. Tools remain visible so the model can explain what is
+missing. This also works for tools that override `getRules()` without calling the
+parent; availability notices do not depend on inherited rules.
+Availability is informational, not an authorization boundary: invocation retains
+its existing validation and permissions.
+
 ### Shared argument binding
 
 Search arguments that accept numbers search their text representation. Pass a string if exact formatting matters, for example `00123` or `12.50`. To restrict a search argument to a specific type, configure its `data_type` or provide an explicit `custom_properties.json_schema`.

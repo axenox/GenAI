@@ -100,10 +100,7 @@ class CompletionsApiRequestAdapter implements HttpRequestAdapterInterface, HttpR
                 $requiredArgNames[] = $argument->getName();
             }
 
-            $description = $tool->getDescription();
-            if ($rules = $tool->getRules()) {
-                $description .= "\n\n" . $rules;
-            }
+            $description = $this->buildToolDescription($tool);
             
             array_push(
                 $tools,

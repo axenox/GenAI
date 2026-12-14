@@ -156,10 +156,7 @@ class ResponsesApiRequestAdapter implements HttpRequestAdapterInterface, HttpReq
                 $requiredArgNames[] = $argument->getName();
             }
 
-            $description = $tool->getDescription();
-            if ($rules = $tool->getRules()) {
-                $description .= "\n\n" . $rules;
-            }
+            $description = $this->buildToolDescription($tool);
             
             $tools[] = [
                 'type' => 'function',

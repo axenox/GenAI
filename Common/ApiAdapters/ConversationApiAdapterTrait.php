@@ -8,6 +8,7 @@ use axenox\GenAI\Interfaces\AiMessageInterface;
 use axenox\GenAI\Interfaces\AiQueryInterface;
 use axenox\GenAI\Interfaces\AiToolCallInterface;
 use axenox\GenAI\Interfaces\AiToolCallMessageInterface;
+use axenox\GenAI\Interfaces\AiToolInterface;
 use axenox\GenAI\Interfaces\AiToolResultInterface;
 use exface\Core\Interfaces\Filesystem\FileInfoInterface;
 use exface\Core\Interfaces\Filesystem\FileInterface;
@@ -20,6 +21,7 @@ use exface\Core\Interfaces\Filesystem\FileInterface;
  * - grouping messages by context role (skipping designer-only messages, omitting incomplete tool batches),
  * - mapping call IDs to safe unique IDs,
  * - rendering a tool result as text,
+ * - bundling tool descriptions with rules or availability warnings,
  * - checking raw vs. original tool arguments,
  * - reading attachments and replacing those, that cannot be sent, by short notes.
  * 
@@ -30,6 +32,27 @@ use exface\Core\Interfaces\Filesystem\FileInterface;
  */
 trait ConversationApiAdapterTrait
 {
+    /**
+     * Bundles the description with either usage rules or an availability warning.
+     *
+     * Disabled tools remain visible, but their rules are not evaluated.
+     *
+     * @param AiToolInterface $tool
+     * @return string|null
+     */
+    protected function buildToolDescription(AiToolInterface $tool) : ?string
+    {
+        $description = $tool->getDescription();
+        if ($tool->isDisabled()) {
+            return 'WARNING: this tool is disabled because ' . $tool->getDisabledReason()
+                . ($description !== null && $description !== '' ? "\n\n" . $description : '');
+        }
+        if ($rules = $tool->getRules()) {
+            $description .= "\n\n" . $rules;
+        }
+        return $description;
+    }
+
     /**
      * Splits the messages of a query into instructions and the dialog (input and output) - in their original order
      * 

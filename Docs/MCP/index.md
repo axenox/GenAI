@@ -7,6 +7,11 @@ VS Code. In Power UI, define an enabled, versioned `McpServer` endpoint and choo
 exposes. The client launches the endpoint as a PHP process and communicates over standard input
 and output (stdio). You do not need a separate web server for MCP.
 
+The MCP adapter combines each tool's normal description with its usage rules.
+For disabled tools, it advertises the disabled reason instead of evaluating rules.
+The tool remains listed so clients can explain what must be configured to enable it.
+Reading the tool's normal description alone does not check its availability.
+
 Failed tool results include `Log ID: xxx` references for their error-level exceptions, matching the
 IDs in the Power UI error monitor. Use these IDs to find the full server-side error details.
 Validation rejections without a logged exception do not have a log reference.

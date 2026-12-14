@@ -7,6 +7,11 @@ In Power UI richten Sie einen aktiven, versionierten `McpServer`-Endpoint ein un
 verfügbaren Tools aus. Der Client startet den Endpoint als PHP-Prozess und kommuniziert über
 Standardeingabe und -ausgabe (stdio). Für MCP ist kein eigener Webserver nötig.
 
+Der MCP-Adapter kombiniert die normale Tool-Beschreibung mit den Nutzungsregeln.
+Bei deaktivierten Tools zeigt er stattdessen den Deaktivierungsgrund an, ohne die
+Regeln auszuwerten. Das Tool bleibt gelistet, damit Clients fehlende Voraussetzungen
+erklaeren koennen. Die normale Beschreibung allein prueft keine Verfuegbarkeit.
+
 Fehlgeschlagene Tool-Ergebnisse enthalten für ihre Exceptions der Stufe Error `Log ID: xxx`-Verweise,
 die den IDs im Power-UI-Fehlermonitor entsprechen. Über diese IDs finden Sie die vollständigen
 serverseitigen Fehlerdetails. Validierungsablehnungen ohne protokollierte Exception enthalten

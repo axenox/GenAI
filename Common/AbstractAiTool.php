@@ -17,6 +17,9 @@ use Wingu\OctopusCore\Reflection\ReflectionClass;
  * 
  * Select a concrete tool prototype by alias, then describe its purpose and override
  * argument templates only where the current use case needs different metadata.
+ * Optional tools can check prerequisites in `isDisabled()` and call
+ * `setDisabled(true, $reason)` with instructions for making the tool available.
+ * Adapters can present the disabled reason alongside the normal description.
  * For example:
  * 
  * ```json
@@ -44,6 +47,10 @@ abstract class AbstractAiTool implements AiToolInterface
     private $name = null;
 
     private $description = null;
+
+    private bool $disabled = false;
+
+    private ?string $disabledReason = null;
 
     private $securitychecks = [];
 
@@ -194,6 +201,44 @@ abstract class AbstractAiTool implements AiToolInterface
     public function getDescription() : ?string
     {
         return $this->description ?? $this->getDescriptionDefault();
+    }
+
+    /**
+     * Temporarily disable this tool without removing its configuration.
+     * 
+     * Set `disabled` to `true` to mark the tool unavailable. Set it to `false`
+     * or remove the property to restore normal availability checks.
+     * 
+     * @uxon-property disabled
+     * @uxon-type boolean
+     * @uxon-default false
+     * 
+     * {@inheritDoc}
+     * @see AiToolInterface::setDisabled()
+     */
+    public function setDisabled(bool $trueOrFalse, ?string $reason = null) : AiToolInterface
+    {
+        $this->disabled = $trueOrFalse;
+        $this->disabledReason = $trueOrFalse ? $reason : null;
+        return $this;
+    }
+
+    /**
+     * {@inheritDoc}
+     * @see AiToolInterface::isDisabled()
+     */
+    public function isDisabled() : bool
+    {
+        return $this->disabled;
+    }
+
+    /**
+     * {@inheritDoc}
+     * @see AiToolInterface::getDisabledReason()
+     */
+    public function getDisabledReason() : ?string
+    {
+        return $this->disabledReason;
     }
 
     /**
