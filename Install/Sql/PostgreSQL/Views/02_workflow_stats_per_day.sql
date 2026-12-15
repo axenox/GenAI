@@ -12,10 +12,11 @@
  */
 CREATE OR REPLACE VIEW exf_ai_workflow_stats_per_day AS
 SELECT
-    MAX(per_run.oid) AS oid,
-    MAX(per_run.created_by_user_oid) AS created_by_user_oid,
+    -- PostgreSQL has no built-in MAX for UUIDs; preserve the UUID result types.
+    MAX(per_run.oid::text)::uuid AS oid,
+    MAX(per_run.created_by_user_oid::text)::uuid AS created_by_user_oid,
     MAX(per_run.created_on) AS created_on,
-    MAX(per_run.modified_by_user_oid) AS modified_by_user_oid,
+    MAX(per_run.modified_by_user_oid::text)::uuid AS modified_by_user_oid,
     MAX(per_run.modified_on) AS modified_on,
     per_run.date AS date,
     per_run.workflow_alias AS workflow_alias,
