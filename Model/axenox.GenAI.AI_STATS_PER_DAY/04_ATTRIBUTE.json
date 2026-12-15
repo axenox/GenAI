@@ -660,7 +660,8 @@
             "DATA_ADDRESS": [
                 "// Multiline text delimited by `\n`",
                 "@MySQL: DATE_SUB([#DATE#], INTERVAL WEEKDAY([#DATE#]) DAY)",
-                "@T-SQL: DATEADD(WEEK, DATEDIFF(WEEK, 0, [#DATE#]), 0)"
+                "@T-SQL: DATEADD(WEEK, DATEDIFF(WEEK, 0, [#DATE#]), 0)",
+                "@pgSQL: CAST(date_trunc('week', CAST([#DATE#] AS timestamp)) AS date)"
             ],
             "OBJECT": "0x11f0be87f40a90a8be87025041000001",
             "FORMATTER": "",
