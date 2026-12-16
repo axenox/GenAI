@@ -191,7 +191,7 @@ class AiConversation implements AiConversationInterface
     }
     
     /**
-     * Writes only changed fields and system columns, then retains behavior-generated values.
+     * Writes writable changed fields and the conversation's own system columns, retaining behavior-generated values.
      * 
      * @param array<string,mixed> $values
      * @return DataSheetInterface
@@ -201,6 +201,15 @@ class AiConversation implements AiConversationInterface
         $conversationData = $this->getConversationData();
         $updateSheet = $conversationData->extractSystemColumns();
         $updateSheet->setRowValues(0, $values, true, true);
+        // Related and aggregated UIDs describe the read result, not conversation write targets.
+        foreach ($updateSheet->getColumns() as $column) {
+            $attribute = $column->getAttribute();
+            if ($column->hasAggregator()
+                || ! $attribute->getRelationPath()->isEmpty()
+                || (! $attribute->isWritable() && ! $attribute->isSystem())) {
+                $updateSheet->getColumns()->remove($column);
+            }
+        }
         if ($updateSheet->dataUpdate(false) !== 1) {
             throw new AiConversationNotFoundError('Conversation no longer available.');
         }
