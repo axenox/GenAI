@@ -50,6 +50,17 @@
       ]
     }
   },
+  "ai_conversation": {
+    "name": "AI conversation",
+    "description": "Log of messages sent between a user or an API and an LLM",
+    "model": {
+      "objects": {
+        "axenox.GenAI.AI_CONVERSATION": "Conversation head: title, time, topic-id, etc. + rating and feedback",
+        "axenox.GenAI.AI_MESSAGE": "Individual messages: user/system prompts, tool calls, errors and warnings",
+        "axenox.GenAI.AI_TOOL_CALL": "Individual tool calls with their results and some stats. Tool messages are batches and this here are the individual calls"
+      }
+    }
+  },
   "ai_skill": {
     "name": "AI skill",
     "description": "Persisted, reusable bundles of instructions, concepts and tools. Skills are instantiated in the context of an AI task handler.",
