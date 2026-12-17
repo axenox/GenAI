@@ -31,6 +31,12 @@ Get-Content .\Tests\Integration\Mcp\endpoint-smoke.jsonl | php .\bin\mcp axenox.
 Ohne Client wartet der gestartete Prozess auf Anfragen über `STDIN`. Das Schließen von
 `STDIN` beendet den Prozess.
 
+`McpConceptInstructionsTest` prüft das Rendern von Endpoint- und verschachtelten Skill-Concepts,
+den leeren Start-Prompt, von Concepts beigesteuerte Tools, Toolbox-Zusammenführung und Fehler bei
+fehlendem Kontext. `McpSkillInstructionsTest` prüft die Anweisungsreihenfolge, leere Anweisungen,
+verschachtelte Platzierung und nicht verfügbare Platzhalter. Diese Tests verwenden eine nicht
+gestartete echte Workbench ohne Datenbankzugriff.
+
 ## Protokollierung prüfen
 
 `McpLoggerTest` und `McpToolResultLoggingTest` prüfen die Grenzen der zentralen Protokollierung: einmal

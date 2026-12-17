@@ -51,8 +51,8 @@ MCP servers are configured very similarly to [AI agents](../AI/Agents/index.md):
 | Configured in | **Administration → AI** | **Administration → AI → MCP Servers** |
 | Versions | Yes - enable a version to publish changes | Yes - enable a version to publish changes |
 | [Tools](../AI/Tools/index.md) | Yes | Yes - the same tool prototypes |
-| [Skills](../AI/Skills/index.md) | Yes | Yes - only their tools are used |
-| Instructions | Yes, with [concepts](../AI/Concepts/index.md) as placeholders | Yes, but static text without placeholders |
+| [Skills](../AI/Skills/index.md) | Yes | Yes - tools, instructions and concepts |
+| Instructions | Yes, with [concepts](../AI/Concepts/index.md) as placeholders | Yes, with concepts rendered at startup |
 | LLM connection | Required | Not needed - the LLM runs in the client |
 | Who talks to the LLM | The agent | The client (VS Code, PhpStorm, ...) |
 

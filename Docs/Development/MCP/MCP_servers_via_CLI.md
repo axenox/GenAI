@@ -14,7 +14,7 @@ A CLI MCP server is a PHP process started by an MCP client (VS Code, PhpStorm, .
 | --- | --- | --- |
 | `bin/mcp` | Entry point: configures PHP error output, calls the facade and turns uncaught errors into an exit code. | Process |
 | `AiMcpCliServerFacade` | Owns the process boundary: creates the server, runs the STDIO transport, reports transport failures. | Process |
-| `McpFactory` | Loads the endpoint once and builds immutable tool definitions for the SDK. | Startup only |
+| `McpFactory` | Loads the endpoint once and builds immutable tool definitions and combined server/skill instructions for the SDK. | Startup only |
 | `McpWorkbenchScope` | Starts, authenticates and stops a short-lived Workbench. | One per scope |
 | SDK `Server` and `StdioTransport` | Protocol, JSON-RPC framing, schema validation. Owned by the SDK. | Process |
 | `McpLogger` | PSR-3 adapter and shared reporting helper. Sends SDK and MCP errors to the central logger. Holds no Workbench. | Process |
@@ -43,7 +43,7 @@ sequenceDiagram
     F->>W: new Workbench and start()
     W->>L: logger is created here, first use in this process
     F->>W: authenticate as the operating-system user
-    F->>W: load exact endpoint version and build tool definitions
+    F->>W: load exact endpoint version, build tool definitions and server/skill instructions
     Note over F,W: tool rules are evaluated now, disabled tools get a warning text
     F->>W: stop(), close all database connections
     end
@@ -71,6 +71,19 @@ The central logger is **process-wide**: the first Workbench created in the proce
 all later scopes reuse it. `McpLogger` does not need a started Workbench either - for errors
 before any scope exists, it creates an unstarted Workbench only to reach that logger. If even
 this fails, it writes the original error and the logging error to `STDERR`.
+
+At startup, `McpServer::getInstructions()` appends non-empty assigned skill instructions to the
+rendered endpoint text. It reuses `GenericSkill` for endpoint concepts and supplies one `AiPrompt`
+created from an explicit empty HTTP request, never HTTP globals. This rendering context has an empty
+message list and no conversation, page, widget or selected input. `AbstractConcept` and concept
+factories accept `AiTaskHandlerInterface`, so MCP does not need a dummy AI agent.
+
+Endpoint, skill and nested skill concepts use the same context; their tool models join the normal
+toolbox, with directly configured tools applied last. Formula and configuration resolvers work as
+in agents. Raised concept errors and unknown instruction placeholders propagate to the factory,
+which logs startup failures. Prototype-specific fallback behavior remains unchanged. Custom concept
+constructors must accept the task-handler contract rather than require an AI agent.
+The SDK keeps only combined text and immutable tool definitions after the startup Workbench stops.
 
 ## One tool call
 

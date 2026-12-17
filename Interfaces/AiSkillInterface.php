@@ -37,6 +37,7 @@ interface AiSkillInterface extends iCanBeConvertedToUxon, PlaceholderResolverInt
 
     /**
      * Returns the rendered instruction text for this skill.
+     * Without an AI prompt, only static text and nested skill placeholders are supported.
      */
     public function getInstructions() : string;
 

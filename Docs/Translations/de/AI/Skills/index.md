@@ -10,7 +10,7 @@ Skills werden in Power UI unter **Administration > AI > AI Skills** verwaltet. E
 
 Skills werden in der Skill-Liste einer Agent-Version zugeordnet. Ihre Instructions werden nach den Agent-Instructions an den System-Prompt angehängt und ihre Tools automatisch bereitgestellt.
 
-Existiert ein zugeordneter Skill nicht mehr, wird er beim Laden eines Agenten oder MCP-Servers übersprungen. Eine als Warnung protokollierte Exception im Serverprotokoll nennt den fehlenden Skill und die betroffene Agent-Version. Andere zugeordnete Skills werden weiterhin geladen.
+Existiert ein zugeordneter Skill nicht mehr, wird er beim Laden eines Agenten übersprungen. Eine als Warnung protokollierte Exception im Serverprotokoll nennt den fehlenden Skill und die betroffene Agent-Version. Andere zugeordnete Skills werden weiterhin geladen.
 
 Die Einbindung verschachtelter Skill-Instructions beschreibt der Abschnitt [Verschachtelte Skills in der Concepts-Dokumentation](../Concepts/index.md#verschachtelte-skills).
 
@@ -30,15 +30,7 @@ Tool-Namen sollten möglichst eindeutig sein. Kommt derselbe Name mehrfach vor, 
 
 ## MCP-Endpunkte
 
-Skills, die einem `McpServer`-Endpunkt zugeordnet sind, dienen als wiederverwendbare Tool-Bündel.
-Direkte und verschachtelte Skill-Tools werden über MCP veröffentlicht, ohne einen KI-Prompt zu
-erzeugen. Skill-Instructions und Concepts, einschließlich der von Concepts beigesteuerten Tools,
-sind promptabhängig und werden deshalb von MCP nicht geladen. Direkt am Endpunkt konfigurierte
-Tools haben Vorrang vor gleichnamigen Skill-Tools.
-
-Nach einer Änderung eines Skills oder seiner Zuordnung muss der MCP-Prozess neu gestartet werden.
-Skills sind nicht versioniert. Eine Skill-Änderung wirkt sich daher nach dem Neustart auf alle
-Endpunktversionen aus, die diesen Skill verwenden.
+Skills können auch an MCP-Server vergeben werden - s. [Skills in MCP-Servern verwenden](../../MCP/Creating_MCP_servers.md#skills-verwenden).
 
 ## Eigene Prototypen
 

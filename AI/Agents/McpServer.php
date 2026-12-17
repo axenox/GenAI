@@ -2,15 +2,23 @@
 namespace axenox\GenAI\AI\Agents;
 
 use axenox\GenAI\Common\AbstractAiTaskHandler;
+use axenox\GenAI\Common\AiPrompt;
+use axenox\GenAI\Common\ToolBox;
+use axenox\GenAI\AI\Skills\GenericSkill;
+use axenox\GenAI\Interfaces\AiPromptInterface;
 use axenox\GenAI\Interfaces\AiTaskHandlerWithoutConnectionInterface;
+use exface\Core\CommonLogic\UxonObject;
 use exface\Core\Exceptions\InvalidArgumentException;
+use GuzzleHttp\Psr7\ServerRequest;
 
 /**
  * Exposes explicitly configured AI tools as an MCP endpoint without using an LLM.
  *
  * Write server-wide guidance in the endpoint version's Instructions field and configure tools
- * directly or assign skills. Skill instructions, prompt-dependent concepts and
- * model connections are not used. Calls are logged as MCP sessions, not external AI chats.
+ * directly or assign skills. Skill instructions are appended to the server guidance.
+ * Concepts are rendered at startup with no external chat, page or input data.
+ * No model connection is used.
+ * Calls are logged as MCP sessions, not external AI chats.
  * Use session grouping by default; user grouping can mix separate clients and chats.
  *
  * ## Example
@@ -35,6 +43,12 @@ class McpServer extends AbstractAiTaskHandler implements AiTaskHandlerWithoutCon
 {
     private ?string $instructions = null;
 
+    private ?UxonObject $concepts = null;
+
+    private ?AiPromptInterface $instructionPrompt = null;
+
+    private ?GenericSkill $instructionSkill = null;
+
     private int $conversationInactivityTimeoutSeconds = 300;
 
     private string $conversationGroupingScope = 'session';
@@ -42,10 +56,10 @@ class McpServer extends AbstractAiTaskHandler implements AiTaskHandlerWithoutCon
     private bool $devmode = false;
 
     /**
-     * Share static Markdown guidance with MCP clients.
+     * Share Markdown guidance with MCP clients.
      * 
-     * Write this guidance in the endpoint version's Instructions field. Placeholders are not
-     * rendered, so write standalone guidance that is safe to share with connected clients.
+     * Write this guidance in the endpoint version's Instructions field. Concepts are rendered
+     * at startup. Use only context available on the server and no secrets.
      * 
      * @uxon-property instructions
      * @uxon-type string
@@ -56,17 +70,103 @@ class McpServer extends AbstractAiTaskHandler implements AiTaskHandlerWithoutCon
     protected function setInstructions(?string $instructions) : self
     {
         $this->instructions = trim($instructions ?? '') === '' ? null : $instructions;
+        $this->instructionSkill = null;
         return $this;
     }
 
     /**
-     * Returns the static instructions to advertise to clients, if configured.
+     * Configure concepts used as placeholders in server instructions.
+     *
+     * Concepts receive a startup prompt without chat messages, page or selected input data.
+     *
+     * @uxon-property concepts
+     * @uxon-type \axenox\GenAI\Common\AbstractConcept
+     * @uxon-template {"placeholder_name": {"alias": ""}}
+     *
+     * @param UxonObject $concepts
+     * @return self
+     */
+    protected function setConcepts(UxonObject $concepts) : self
+    {
+        $this->concepts = $concepts;
+        $this->instructionSkill = null;
+        $this->tools = null;
+        return $this;
+    }
+
+    /**
+     * Returns rendered server guidance followed by the instructions of assigned skills.
      * 
      * @return string|null
      */
     public function getInstructions() : ?string
     {
-        return $this->instructions;
+        $instructions = $this->getInstructionSkill()->getInstructions();
+        foreach ($this->getSkills() as $skill) {
+            $skillText = $skill->getInstructions();
+            if (trim($skillText) === '') {
+                continue;
+            }
+            $instructions .= ($instructions === '' ? '' : "\n\n") . $skillText;
+        }
+        return $instructions === '' ? null : $instructions;
+    }
+
+    /**
+     * Creates a rendering context without importing HTTP globals or external chat state.
+     *
+     * @return AiPromptInterface
+     */
+    private function getInstructionPrompt() : AiPromptInterface
+    {
+        if ($this->instructionPrompt === null) {
+            $this->instructionPrompt = new AiPrompt($this->getWorkbench(), null, new ServerRequest('GET', '/'));
+            $this->instructionPrompt->setParameter('messages', []);
+        }
+        return $this->instructionPrompt;
+    }
+
+    /**
+     * Reuses skill concept rendering for the endpoint's own instructions and concept tools.
+     *
+     * @return GenericSkill
+     */
+    private function getInstructionSkill() : GenericSkill
+    {
+        if ($this->instructionSkill === null) {
+            $this->instructionSkill = new GenericSkill(
+                $this,
+                $this->getInstructionPrompt(),
+                'server',
+                new UxonObject([
+                    'instructions' => $this->instructions ?? '',
+                    'concepts' => $this->concepts ?? new UxonObject()
+                ])
+            );
+        }
+        return $this->instructionSkill;
+    }
+
+    /**
+     * {@inheritDoc}
+     * @see AbstractAiTaskHandler::getSkills()
+     */
+    protected function getSkills() : array
+    {
+        $this->initSkills($this->getInstructionPrompt());
+        return parent::getSkills();
+    }
+
+    /**
+     * {@inheritDoc}
+     * @see AbstractAiTaskHandler::configureAdditionalTools()
+     */
+    protected function configureAdditionalTools(ToolBox $toolBox) : array
+    {
+        $warnings = parent::configureAdditionalTools($toolBox);
+        $skill = $this->getInstructionSkill();
+        $toolBox->appendTools($skill->getTools(), 'endpoint concepts');
+        return array_merge($warnings, $skill->getWarnings());
     }
 
     /**

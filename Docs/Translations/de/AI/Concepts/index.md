@@ -35,6 +35,12 @@ Ein guter Platzhaltername verdeutlicht, warum der Abschnitt vorhanden ist. Mehrd
 
 Die Concept-Ausgabe wird beim Rendern des Prompts erzeugt und für diese Concept-Instanz zwischengespeichert. Platzieren Sie den Platzhalter unter einer aussagekräftigen Überschrift, damit das Modell versteht, warum der erzeugte Inhalt vorhanden ist. Einige Concepts können außerdem Tools vorschlagen, die der Agent bereitstellen sollte; `AppDocsConcept` fügt beispielsweise ein Tool zum Abrufen der verlinkten Detaildokumentation hinzu.
 
+Nur referenzierte Concept-Platzhalter erzeugen Anweisungsausgaben. Von konfigurierten Concepts
+beigesteuerte Tools bleiben auch ohne ihren Anweisungsplatzhalter verfügbar.
+
+MCP-Server unterstützen Concepts auch in Endpunkt- und Skill-Anweisungen. Konfiguration und
+verfügbaren Start-Kontext beschreibt [Concepts in MCP-Servern verwenden](../../MCP/Creating_MCP_servers.md#concepts-verwenden).
+
 ## Verschachtelte Skills
 
 Direkt einer Agent-Version zugeordnete Skills werden automatisch nach den Agent-Instructions angehängt und benötigen keine Platzhalter. In einem anderen Skill verschachtelte Skills können dagegen gezielt innerhalb der Instructions des übergeordneten Skills platziert werden.

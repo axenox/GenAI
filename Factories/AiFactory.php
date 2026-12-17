@@ -221,7 +221,7 @@ abstract class AiFactory extends AbstractSelectableComponentFactory
 
     /**
      *
-     * @param AiAgentInterface $agent
+     * @param AiTaskHandlerInterface $agent
      * @param AiPromptInterface $prompt
      * @param string $placeholder
      * @param UxonObject $uxon
@@ -230,7 +230,7 @@ abstract class AiFactory extends AbstractSelectableComponentFactory
      * @throws UxonParserError
      */
     // TODO Remove the prompt dependency from concept creation and pass it only when rendering a concept.
-    public static function createConceptFromUxon(AiAgentInterface $agent, AiPromptInterface $prompt, string $placeholder, UxonObject $uxon) : AiConceptInterface
+    public static function createConceptFromUxon(AiTaskHandlerInterface $agent, AiPromptInterface $prompt, string $placeholder, UxonObject $uxon) : AiConceptInterface
     {
         $selector = $uxon->getProperty('alias');
         if ($selector === null) {
@@ -247,16 +247,16 @@ abstract class AiFactory extends AbstractSelectableComponentFactory
     }
 
     /**
-     * Creates the selected concept for the current agent prompt.
+     * Creates the selected concept for a task handler's instruction context.
      *
      * @param AiConceptSelectorInterface $selector
-     * @param AiAgentInterface $agent
+     * @param AiTaskHandlerInterface $agent
      * @param AiPromptInterface $prompt
      * @param string $placeholder
      * @param UxonObject $uxon
      * @return AiConceptInterface
      */
-    public static function createConceptFromSelector(AiConceptSelectorInterface $selector, AiAgentInterface $agent, AiPromptInterface $prompt, string $placeholder, UxonObject $uxon) : AiConceptInterface
+    public static function createConceptFromSelector(AiConceptSelectorInterface $selector, AiTaskHandlerInterface $agent, AiPromptInterface $prompt, string $placeholder, UxonObject $uxon) : AiConceptInterface
     {
         $class = static::findConceptClass($selector);
         $instance = new $class($agent, $prompt, $placeholder, $uxon);

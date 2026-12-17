@@ -35,6 +35,13 @@ A good placeholder name indicates why the section exists. Ambiguous names may ex
 
 Concept output is generated when the prompt is rendered and cached for that concept instance. Place the placeholder below a descriptive heading so the model understands why the generated content is present. Some concepts can also suggest tools that the agent should expose; `AppDocsConcept`, for example, adds a documentation retrieval tool for linked details.
 
+Only referenced concept placeholders generate instruction output. Tools contributed by configured
+concepts remain available even if their instruction placeholder is omitted.
+
+MCP servers also support concepts in endpoint and skill instructions. See
+[Using concepts in MCP servers](../../MCP/Creating_MCP_servers.md#use-concepts) for configuration
+and the available startup context.
+
 ## Nested skills
 
 Skills assigned directly to an agent version are appended automatically after the agent instructions; they do not need placeholders. Skills nested inside another skill can instead be placed at a specific position in the parent skill's instructions.

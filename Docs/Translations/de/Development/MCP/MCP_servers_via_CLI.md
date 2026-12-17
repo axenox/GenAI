@@ -14,7 +14,7 @@ Ein CLI-MCP-Server ist ein PHP-Prozess, den ein MCP-Client (VS Code, PhpStorm, .
 | --- | --- | --- |
 | `bin/mcp` | Einstiegspunkt: konfiguriert die PHP-Fehlerausgabe, ruft die Fassade auf und macht aus unbehandelten Fehlern einen Exit-Code. | Prozess |
 | `AiMcpCliServerFacade` | Besitzt die Prozessgrenze: erstellt den Server, führt den STDIO-Transport aus, meldet Transportfehler. | Prozess |
-| `McpFactory` | Lädt den Endpoint einmal und baut unveränderliche Tool-Definitionen für das SDK. | Nur Start |
+| `McpFactory` | Lädt den Endpoint einmal und baut unveränderliche Tool-Definitionen und kombinierte Server-/Skill-Anweisungen für das SDK. | Nur Start |
 | `McpWorkbenchScope` | Startet, authentifiziert und beendet eine kurzlebige Workbench. | Je Scope |
 | SDK-`Server` und `StdioTransport` | Protokoll, JSON-RPC-Framing, Schema-Validierung. Gehört dem SDK. | Prozess |
 | `McpLogger` | PSR-3-Adapter und gemeinsamer Melde-Helfer. Leitet SDK- und MCP-Fehler an den zentralen Logger. Hält keine Workbench. | Prozess |
@@ -43,7 +43,7 @@ sequenceDiagram
     F->>W: new Workbench und start()
     W->>L: Logger wird hier erzeugt, erste Nutzung im Prozess
     F->>W: authentifiziert den Betriebssystembenutzer
-    F->>W: lädt die exakte Endpoint-Version und baut die Tool-Definitionen
+    F->>W: lädt die exakte Endpoint-Version, baut Tool-Definitionen und Server-/Skill-Anweisungen
     Note over F,W: Tool-Regeln werden jetzt ausgewertet, deaktivierte Tools erhalten einen Warntext
     F->>W: stop(), schließt alle Datenbankverbindungen
     end
@@ -71,6 +71,21 @@ Der zentrale Logger ist **prozessweit**: Die erste im Prozess erzeugte Workbench
 späteren Scopes verwenden ihn weiter. Auch `McpLogger` braucht keine gestartete Workbench - bei Fehlern,
 bevor ein Scope existiert, erzeugt er eine nicht gestartete Workbench nur, um diesen Logger zu erreichen.
 Schlägt selbst das fehl, schreibt er den ursprünglichen Fehler und den Protokollierungsfehler nach `STDERR`.
+
+Beim Start hängt `McpServer::getInstructions()` nicht leere Anweisungen zugeordneter Skills an den
+gerenderten Endpoint-Text an. Für Endpoint-Concepts wird `GenericSkill` wiederverwendet. Ein gemeinsamer
+`AiPrompt` wird aus einer explizit leeren HTTP-Anfrage erzeugt, niemals aus HTTP-Globals. Dieser
+Rendering-Kontext hat eine leere Nachrichtenliste und keine Konversation, Seite, kein Widget und
+keine ausgewählten Eingabedaten. `AbstractConcept` und Concept-Factories akzeptieren
+`AiTaskHandlerInterface`; MCP benötigt daher keinen künstlichen KI-Agenten.
+
+Endpoint-, Skill- und verschachtelte Skill-Concepts verwenden denselben Kontext. Ihre Tool-Modelle
+werden in die reguläre Toolbox aufgenommen; direkt konfigurierte Tools werden zuletzt angewendet.
+Formel- und Konfigurationsresolver funktionieren wie bei Agenten. Ausgelöste Concept-Fehler und
+unbekannte Anweisungsplatzhalter gelangen zur Factory, die Startfehler protokolliert.
+Prototypspezifisches Fallback-Verhalten bleibt unverändert. Konstruktoren eigener Concepts müssen
+den Task-Handler-Vertrag akzeptieren, statt einen KI-Agenten vorauszusetzen.
+Nach dem Stoppen der Start-Workbench hält das SDK nur kombinierten Text und unveränderliche Tool-Definitionen.
 
 ## Ein Tool-Aufruf
 

@@ -18,9 +18,10 @@ konfigurierte Tools bereit, ohne Prompts vorzutäuschen oder eine LLM-Verbindung
 
 Für MCP-Endpunkte `axenox/genai/AI/Agents/McpServer.php` als `PROTOTYPE_CLASS` verwenden. Tools
 können direkt in `CONFIG_UXON` konfiguriert oder durch Skills bereitgestellt werden, die der
-Endpunktversion zugeordnet sind. Das Feld **Instructions** der Version wird als statisches
-Markdown an MCP-Clients gesendet. Platzhalter werden nicht aufgelöst. Skill-Instructions,
-Skill-Concepts und Modellverbindungen werden nicht geladen.
+Endpunktversion zugeordnet sind. Das Feld **Instructions** der Version und Anweisungen zugeordneter
+Skills werden beim Start gerendert und als Markdown an MCP-Clients gesendet. Concepts erhalten einen
+leeren Start-Prompt ohne externe Chat-Nachrichten, Seite oder ausgewählte Eingabedaten.
+Eine Modellverbindung ist nicht erforderlich.
 
 Die Seite [MCP-Server anlegen](../../MCP/Creating_MCP_servers.md#aufrufe-in-konversationen-gruppieren) beschreibt
 Konversationsgruppierung, Inaktivitätszeitfenster, Entwicklungsmodus und Chat-IDs von Clients.

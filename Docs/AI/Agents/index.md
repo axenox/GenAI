@@ -18,8 +18,9 @@ pretending to handle prompts or requiring an LLM connection.
 
 Use `axenox/genai/AI/Agents/McpServer.php` as `PROTOTYPE_CLASS` for MCP endpoints. Tools can be
 configured directly in `CONFIG_UXON` or contributed by skills assigned to the endpoint version.
-The version's **Instructions** field is sent to MCP clients as static Markdown. Placeholders
-are not rendered. Skill instructions, skill concepts and model connections are not loaded.
+The version's **Instructions** field and assigned skill instructions are rendered at startup and
+sent to MCP clients as Markdown. Concepts receive an empty startup prompt without external chat
+messages, page or selected input data. No model connection is required.
 
 See [Creating MCP servers](../../MCP/Creating_MCP_servers.md#group-the-calls-in-conversations) for
 conversation grouping, inactivity timeouts, development mode and client chat identifiers.

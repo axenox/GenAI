@@ -28,6 +28,11 @@ Get-Content .\Tests\Integration\Mcp\endpoint-smoke.jsonl | php .\bin\mcp axenox.
 
 A bare launch waits for requests on `STDIN`. Closing `STDIN` ends the process.
 
+`McpConceptInstructionsTest` covers endpoint and nested skill concept rendering, the empty startup
+prompt, concept-contributed tools, toolbox merging and missing-context failures.
+`McpSkillInstructionsTest` covers instruction ordering, empty guidance, nested placement and
+unavailable placeholders. These tests use an unstarted real Workbench without database access.
+
 ## Verify logging
 
 `McpLoggerTest` and `McpToolResultLoggingTest` cover the central logging boundaries: foreign

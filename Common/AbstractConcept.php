@@ -2,9 +2,8 @@
 namespace axenox\GenAI\Common;
 
 use axenox\GenAI\Common\Selectors\AiConceptSelector;
-use axenox\GenAI\Common\Selectors\AiToolSelector;
 use axenox\GenAI\Factories\AiFactory;
-use axenox\GenAI\Interfaces\AiAgentInterface;
+use axenox\GenAI\Interfaces\AiTaskHandlerInterface;
 use axenox\GenAI\Interfaces\AiPromptInterface;
 use axenox\GenAI\Uxon\AiConceptUxonSchema;
 use exface\Core\CommonLogic\Traits\ImportUxonObjectTrait;
@@ -12,11 +11,14 @@ use exface\Core\CommonLogic\UxonObject;
 use axenox\GenAI\Interfaces\AiConceptInterface;
 use exface\Core\Interfaces\WorkbenchInterface;
 
+/**
+ * Base for concepts rendered in agent or MCP server instructions.
+ */
 abstract class AbstractConcept implements AiConceptInterface
 {
     use ImportUxonObjectTrait;
 
-    private AiAgentInterface $agent;
+    private AiTaskHandlerInterface $agent;
     private AiPromptInterface $prompt;
     private $workbench;
     private $placeholder = null;
@@ -26,7 +28,7 @@ abstract class AbstractConcept implements AiConceptInterface
     private $output = null;
 
     // TODO Remove the prompt from the concept constructor and receive it only for prompt-dependent rendering.
-    public function __construct(AiAgentInterface $agent, AiPromptInterface $prompt, string $placeholder, UxonObject $uxon = null)
+    public function __construct(AiTaskHandlerInterface $agent, AiPromptInterface $prompt, string $placeholder, UxonObject $uxon = null)
     {
         $this->agent = $agent;
         $this->workbench = $agent->getWorkbench();
@@ -51,6 +53,10 @@ abstract class AbstractConcept implements AiConceptInterface
      */
     public function resolve(array $placeholders) : array
     {
+        // Avoid generating unused context and return values only for requested placeholders.
+        if (! in_array($this->getPlaceholder(), $placeholders, true)) {
+            return [];
+        }
         $phVals = [];
         if($this->hasPrescribedOutput()){
             $phVals[$this->getPlaceholder()] = $this->output;
@@ -132,7 +138,7 @@ abstract class AbstractConcept implements AiConceptInterface
         }
     }
     
-    protected function getAgent() : AiAgentInterface
+    protected function getAgent() : AiTaskHandlerInterface
     {
         return $this->agent;
     }

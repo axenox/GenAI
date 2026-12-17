@@ -129,7 +129,7 @@ An MCP endpoint prototype must:
 - provide configured tools to the MCP capability registry;  
 - allow resources and prompts to be added later.  
   
-In contrast to `GenericAssistant`, an MCP endpoint does not need concepts, a user prompt, rendered instructions or an LLM connection. `AiToolInterface::invoke()` already accepts the generic Core `TaskInterface`, so MCP calls use a dedicated `AiMcpTask extends GenericTask`; they must not manufacture an `AiPrompt` merely to invoke a tool. The endpoint may still use skills as a source of configured tools, but skill instructions and concepts are irrelevant to MCP capability registration.  
+In contrast to `GenericAssistant`, an MCP endpoint does not handle a user prompt or need an LLM connection. `AiToolInterface::invoke()` already accepts the generic Core `TaskInterface`, so MCP calls use a dedicated `AiMcpTask extends GenericTask`; they must not manufacture an `AiPrompt` merely to invoke a tool. Instruction rendering has a separate empty startup `AiPrompt` context. Endpoint and skill concepts render through the same mechanism as agents and contribute tools, but receive no external chat messages, conversation, page or selected input data.
 Example endpoint configuration:  
   
 ```json  

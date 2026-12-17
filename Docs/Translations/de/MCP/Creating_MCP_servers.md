@@ -35,9 +35,7 @@ die dem Assistenten sagt, wann es nützlich ist. Beispiel für eine schreibgesch
 }
 ```
 
-Alternativ - oder zusätzlich - weisen Sie der Version [Skills](../AI/Skills/index.md) zu. Ein
-MCP-Server verwendet die **Tools** seiner Skills, auch verschachtelte. Ihre Anweisungen und Concepts
-verwendet er nicht. Ein direkt in der Version konfiguriertes Tool ersetzt ein gleichnamiges Skill-Tool.
+Alternativ - oder zusätzlich - [weisen Sie der Version Skills zu](#skills-verwenden).
 
 Tools laufen mit den Berechtigungen des Betriebssystembenutzers, unter dem der MCP-Server läuft.
 Bieten Sie nur Tools an, die dieser Benutzer verwenden darf, und bevorzugen Sie für Assistenten
@@ -47,10 +45,65 @@ schreibgeschützte Tools.
 
 Wie Agenten brauchen auch MCP-Server gute Anweisungen. Schreiben Sie sie als Markdown in das Feld
 **Instructions** der Version: Erklären Sie, wofür die Tools gedacht sind, in welcher Reihenfolge man
-sie verwendet und was zu vermeiden ist. Der Client gibt den Text unverändert an seinen Assistenten weiter.
+sie verwendet und was zu vermeiden ist. Der Server übermittelt diese Anweisungen an den Client,
+der entscheidet, wie er sie mit seinem Assistenten verwendet.
 
-Anders als Agenten-Anweisungen sind sie **statischer Text**: [Concepts](../AI/Concepts/index.md) und
-`[#Platzhalter#]` werden nicht aufgelöst. Schreiben Sie keine Geheimnisse hinein - jeder Client sieht den Text.
+Wie Agenten-Anweisungen können sie [Concepts](../AI/Concepts/index.md) als `[#Platzhalter#]`
+enthalten. Diese werden beim Start des MCP-Servers aufgelöst, nicht für jede Client-Nachricht.
+Schreiben Sie keine Geheimnisse in Anweisungen oder Concept-Ausgaben - jeder verbundene Client erhält den Text.
+
+## Concepts verwenden
+
+Konfigurieren Sie Concepts in `CONFIG_UXON` der Version und setzen Sie ihre Namen in das Feld
+**Instructions**, beispielsweise `Plattformdokumentation:\n\n[#platform_docs#]`:
+
+```json
+{
+  "concepts": {
+    "platform_docs": {
+      "alias": "axenox.GenAI.AppDocsConcept",
+      "app_alias": "exface.Core",
+      "starting_page": "index.md",
+      "depth": 0
+    }
+  }
+}
+```
+
+Concepts erhalten den MCP-Server als Task-Handler und einen leeren Start-Prompt: keine externen
+Chat-Nachrichten, Konversation, ausgewählten Eingabedaten, Seite oder Widget. Sie können serverseitigen
+Kontext wie Dokumentation, konfigurierte Datenquellen und den authentifizierten Benutzer verwenden.
+Formel- und Konfigurationsplatzhalter werden mit demselben Mechanismus wie bei Agenten aufgelöst.
+
+Jedes Concept prüft weiterhin selbst, welchen Kontext es benötigt. Von Concepts ausgelöste Fehler
+oder nicht aufgelöste Anweisungsplatzhalter verhindern den Start und erscheinen im Serverprotokoll;
+bestehendes prototypspezifisches Fallback-Verhalten bleibt unverändert. Beispielsweise kann
+`[#~input:UID#]` ohne Eingabedaten nicht aufgelöst werden. Von Concepts beigesteuerte Tools werden
+über MCP bereitgestellt. Starten Sie den MCP-Server neu, um generierte Anweisungen nach Änderungen
+an Concepts oder deren Quelldaten zu aktualisieren.
+
+## Skills verwenden
+
+Weisen Sie der Endpunktversion [Skills](../AI/Skills/index.md) zu, um Tools, Anweisungen und Concepts
+wiederzuverwenden. Direkte und verschachtelte Skill-Tools werden über MCP
+veröffentlicht. Ein direkt in der Version konfiguriertes Tool ersetzt ein gleichnamiges Skill-Tool.
+
+Anweisungen zugeordneter Skills werden in Zuordnungsreihenfolge nach den Anweisungen der Version
+angehängt. Leere Skill-Anweisungen werden übersprungen; Skills können auch bei leerem Versionsfeld
+alle Anweisungen liefern. Innerhalb von Skill-Anweisungen werden Platzhalter verschachtelter Skills
+nur an den referenzierten Stellen aufgelöst. Skill-Concepts verwenden denselben
+[Start-Kontext](#concepts-verwenden) wie Endpunkt-Concepts, auch innerhalb verschachtelter Skills.
+Von Concepts beigesteuerte Tools und verschachtelte Skill-Tools bleiben verfügbar, auch wenn
+ihr Anweisungsplatzhalter nicht verwendet wird.
+
+Existiert ein zugeordneter Skill nicht mehr, wird er beim Laden des MCP-Servers übersprungen.
+Eine als Warnung protokollierte Exception im Serverprotokoll nennt den fehlenden Skill und die
+betroffene Endpunktversion. Andere zugeordnete Skills werden weiterhin geladen.
+
+Nach einer Änderung eines Skills oder seiner Zuordnung muss der MCP-Prozess neu gestartet werden.
+Skills sind nicht versioniert. Eine Skill-Änderung wirkt sich daher nach dem Neustart auf alle
+Endpunktversionen aus, die diesen Skill verwenden. MCP-Clients entscheiden, wie sie die
+übermittelten Anweisungen mit ihrem Assistenten verwenden.
 
 ## Aufrufe in Konversationen gruppieren
 

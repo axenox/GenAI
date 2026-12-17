@@ -35,9 +35,7 @@ when to use it. For example, to offer a read-only model search:
 }
 ```
 
-Alternatively - or additionally - assign [skills](../AI/Skills/index.md) to the version. An MCP
-server uses the **tools** of its skills, including nested ones. It does not use their instructions
-or concepts. A tool configured directly in the version replaces a skill tool with the same name.
+Alternatively - or additionally - [assign skills](#use-skills) to the version.
 
 Tools are executed with the permissions of the operating-system user running the MCP server.
 Offer only tools that user may use, and prefer read-only tools for assistants.
@@ -46,10 +44,61 @@ Offer only tools that user may use, and prefer read-only tools for assistants.
 
 Like agents, MCP servers need good instructions. Write them as Markdown in the **Instructions**
 field of the version: explain what the tools are for, in which order to use them and what to
-avoid. The client passes them to its assistant as written.
+avoid. The server advertises this guidance to the client, which decides how to use it with its assistant.
 
-Unlike agent instructions, they are **static text**: [concepts](../AI/Concepts/index.md) and
-`[#placeholders#]` are not rendered. Do not put secrets into them - every client sees the text.
+Like agent instructions, they can contain [concepts](../AI/Concepts/index.md) as
+`[#placeholders#]`. These are rendered when the MCP server starts, not for each client message.
+Do not put secrets into instructions or concept output - every connected client receives the text.
+
+## Use concepts
+
+Configure concepts in the version's `CONFIG_UXON` and place their names in the **Instructions**
+field, for example `Platform documentation:\n\n[#platform_docs#]`:
+
+```json
+{
+  "concepts": {
+    "platform_docs": {
+      "alias": "axenox.GenAI.AppDocsConcept",
+      "app_alias": "exface.Core",
+      "starting_page": "index.md",
+      "depth": 0
+    }
+  }
+}
+```
+
+Concepts receive the MCP server as their task handler and an empty startup prompt: no external
+chat messages, conversation, selected input data, page or widget. They can use server-side context
+such as documentation, configured data sources and the authenticated user. Formula and configuration
+placeholders are resolved using the same mechanism as in agents.
+
+Each concept remains responsible for checking the context it needs. Errors raised by concepts
+or unresolved instruction placeholders prevent startup and appear in the server log; existing
+prototype-specific fallback behavior remains unchanged. For example, `[#~input:UID#]` cannot be
+resolved without input data. Concepts that contribute tools make those tools available through MCP.
+Restart the MCP server to refresh generated instructions after changing concepts or their source data.
+
+## Use skills
+
+Assign [skills](../AI/Skills/index.md) to the endpoint version to reuse tools, instructions and
+concepts. Direct and nested skill tools are advertised through MCP. A tool
+configured directly in the version replaces a skill tool with the same name.
+
+Instructions of assigned skills are appended after the version's instructions, in assignment order.
+Empty skill instructions are skipped; skills can provide all guidance even if the version's field is
+empty. Inside skill instructions, placeholders for nested skills are resolved only where referenced.
+Skill concepts use the same [startup context](#use-concepts) as endpoint concepts, including inside
+nested skills. Concept-contributed tools and nested skill tools remain available even when their
+instruction placeholder is not used.
+
+If an assigned skill no longer exists, it is skipped when loading the MCP server. A warning
+exception in the server log identifies the missing skill and the affected endpoint version.
+Other assigned skills continue to load.
+
+Restart the MCP process after changing a skill or its assignment. Skills are non-versioned, so a
+skill change affects every endpoint version that uses it after restart. MCP clients decide how to
+use the advertised instructions with their assistant.
 
 ## Group the calls in conversations
 

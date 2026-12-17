@@ -100,17 +100,20 @@ class McpConversationContractTest extends TestCase
     }
 
     /**
-     * Verifies MCP instructions are preserved as static Markdown and omitted when blank.
+     * Verifies plain MCP Markdown is preserved and omitted when blank.
      *
      * @return void
      */
-    public function testInstructionsPreserveMarkdownWithoutRenderingPlaceholders() : void
+    public function testInstructionsPreservePlainMarkdown() : void
     {
-        $handler = (new \ReflectionClass(McpServer::class))->newInstanceWithoutConstructor();
+        $handler = new McpServer(new \axenox\GenAI\Common\Selectors\AiAgentSelector(
+            new \exface\Core\CommonLogic\Workbench(['DEBUG.LIVE_CLASS_AUTOLOADER' => false]),
+            McpServer::class
+        ));
         $this->assertNull($handler->getInstructions());
 
         $setter = new \ReflectionMethod(McpServer::class, 'setInstructions');
-        $instructions = "## Tools\n\nRead `[#example#]` before searching.\n";
+        $instructions = "## Tools\n\nRead `example` before searching.\n";
         $setter->invoke($handler, $instructions);
         $this->assertSame($instructions, $handler->getInstructions());
 

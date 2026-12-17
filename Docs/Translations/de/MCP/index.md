@@ -52,8 +52,8 @@ MCP-Server werden sehr ähnlich wie [KI-Agenten](../AI/Agents/index.md) konfigur
 | Konfiguriert unter | **Administration → AI** | **Administration → AI → MCP Servers** |
 | Versionen | Ja - eine aktivierte Version veröffentlicht Änderungen | Ja - eine aktivierte Version veröffentlicht Änderungen |
 | [Tools](../AI/Tools/index.md) | Ja | Ja - dieselben Tool-Prototypen |
-| [Skills](../AI/Skills/index.md) | Ja | Ja - nur ihre Tools werden verwendet |
-| Anweisungen | Ja, mit [Concepts](../AI/Concepts/index.md) als Platzhaltern | Ja, aber statischer Text ohne Platzhalter |
+| [Skills](../AI/Skills/index.md) | Ja | Ja - Tools, Anweisungen und Concepts |
+| Anweisungen | Ja, mit [Concepts](../AI/Concepts/index.md) als Platzhaltern | Ja, mit beim Start aufgelösten Concepts |
 | LLM-Verbindung | Erforderlich | Nicht nötig - das LLM läuft im Client |
 | Wer mit dem LLM spricht | Der Agent | Der Client (VS Code, PhpStorm, ...) |
 

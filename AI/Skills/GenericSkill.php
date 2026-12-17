@@ -3,7 +3,6 @@ namespace axenox\GenAI\AI\Skills;
 
 use axenox\GenAI\Common\ToolBox;
 use axenox\GenAI\Factories\AiFactory;
-use axenox\GenAI\Interfaces\AiAgentInterface;
 use axenox\GenAI\Interfaces\AiConceptInterface;
 use axenox\GenAI\Interfaces\AiPromptInterface;
 use axenox\GenAI\Interfaces\AiSkillInterface;
@@ -12,7 +11,6 @@ use axenox\GenAI\Uxon\AiSkillUxonSchema;
 use exface\Core\CommonLogic\Traits\ImportUxonObjectTrait;
 use exface\Core\CommonLogic\UxonObject;
 use exface\Core\DataTypes\MarkdownDataType;
-use exface\Core\Exceptions\RuntimeException;
 use exface\Core\Interfaces\AppInterface;
 use exface\Core\Templates\BracketHashStringTemplateRenderer;
 use exface\Core\Templates\Placeholders\AppPlaceholders;
@@ -22,6 +20,9 @@ use exface\Core\Templates\Placeholders\FormulaPlaceholders;
 
 /**
  * Configurable skill containing optional instructions, concepts, and tools.
+ *
+ * MCP servers append skill instructions to their guidance, rendering concepts and nested skills
+ * with a startup prompt context that contains no external chat or selected input data.
  */
 class GenericSkill implements AiSkillInterface
 {
@@ -104,7 +105,7 @@ class GenericSkill implements AiSkillInterface
         if ($this->tools === null) {
             $toolBox = new ToolBox($this->handler->getWorkbench());
 
-            if ($this->prompt !== null && $this->handler instanceof AiAgentInterface) {
+            if ($this->prompt !== null) {
                 foreach ($this->getConcepts() as $concept) {
                     $source = 'concept in skill "' . $this->getPlaceholder() . '"';
                     foreach ($concept->getToolModels() as $toolName => $toolUxon) {
@@ -263,7 +264,7 @@ class GenericSkill implements AiSkillInterface
         // TODO distinguish between concepts and other prompt placeholders - like GenericAssistant does with `getConcepts()`
         // separated from `getPlaceholderResolvers($prompt)`. This will allow other skill prototypes to add their own
         // placeholders easily - similarly to ho SqlAdminAssistant adds its connection-related placeholders.
-        if ($this->prompt === null || ! $this->handler instanceof AiAgentInterface) {
+        if ($this->prompt === null) {
             return [];
         }
         if ($this->concepts === null) {
@@ -285,17 +286,14 @@ class GenericSkill implements AiSkillInterface
     }
 
     /**
-     * Renders the instructions once for the current prompt.
+     * Renders instructions for the supplied context, or only nested skills without a prompt.
      */
     private function renderInstructions() : string
     {
-        if ($this->prompt === null || ! $this->handler instanceof AiAgentInterface) {
-            throw new RuntimeException(
-                'Cannot render instructions of skill "' . $this->getPlaceholder() . '" without an AI prompt.'
-            );
-        }
         if ($this->renderedInstructions === null) {
-            $renderer = $this->createRenderer();
+            $renderer = $this->prompt === null
+                ? new BracketHashStringTemplateRenderer($this->handler->getWorkbench())
+                : $this->createRenderer();
             foreach ($this->getConcepts() as $concept) {
                 $renderer->addPlaceholder($concept);
             }
