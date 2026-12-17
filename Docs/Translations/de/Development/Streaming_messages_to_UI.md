@@ -89,7 +89,8 @@ data: {"text":"Done","conversation":"0x...","additionalMessages":[],"effects":[]
 - Heartbeat-Kommentare halten die Verbindung offen, ohne angezeigt zu werden.
 - `result` enthält die bisherige endgültige Antwort mit Konversations-ID und Aktualisierungseffekten.
 - `error` enthält den bisherigen Benutzerfehler, die Protokoll-ID, die verfügbare Konversations-ID
-  und beobachtete Aktualisierungseffekte. Der Fehlertext ersetzt die Fortschrittsnachricht.
+  und beobachtete Aktualisierungseffekte. Der Fehlertext ersetzt die Fortschrittsnachricht
+  und wird als Markdown-Hinweiszitat `> [!CAUTION]` angezeigt (Markian kennt keinen eigenen Fehlertyp).
 
 Es muss genau ein abschließendes Ergebnis/Fehler-Event geben. Verbindungsabbruch oder EOF ohne
 Abschluss werden als Unterbrechung gemeldet. Das Widget sendet eine Anfrage niemals automatisch

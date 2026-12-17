@@ -87,6 +87,8 @@ export function createStreamingHandler(domChat, oConnect, oLabels) {
             if (bError) {
                 oMessage.text = oPayload.error || oPayload.errorMessage || oLabels.error;
                 if (oPayload.logId) oMessage.text += `\n\n${oLabels.logId}: ${oPayload.logId}`;
+                // Markian has no error alert type; CAUTION is the red one.
+                oMessage.text = `> [!CAUTION]\n${oMessage.text.split(/\r?\n/).map((sLine) => `> ${sLine}`.trimEnd()).join('\n')}`;
                 delete oMessage.error;
                 delete oMessage.errorMessage;
             }

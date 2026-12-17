@@ -86,7 +86,7 @@ test('terminal errors overwrite progress while preserving conversation and refre
         await createStreamingHandler(domChat, {url: 'https://example.invalid'}, oLabels)(
             {messages: [{text: 'Go'}]}, {onOpen() {}, onClose() {}, async onResponse(oMessage) {aRendered.push(oMessage);}, stopClicked: {}}
         );
-        assert.equal(aRendered.at(-1).text, 'Deadline reached\n\nLog-ID: log');
+        assert.equal(aRendered.at(-1).text, '> [!CAUTION]\n> Deadline reached\n>\n> Log-ID: log');
         assert.equal(aRendered.at(-1).overwrite, true);
         assert.equal(aRendered.at(-1).conversation, 'saved');
         assert.equal(aRendered.at(-1).effects.length, 1);

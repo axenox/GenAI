@@ -88,7 +88,8 @@ data: {"text":"Done","conversation":"0x...","additionalMessages":[],"effects":[]
 - Heartbeat comments maintain the connection and are not displayed.
 - `result` carries the existing final DeepChat response, including conversation UID and refresh effects.
 - `error` carries the existing user-facing error payload, log ID and available conversation UID,
-  plus observed refresh effects. The widget replaces progress with the error text.
+  plus observed refresh effects. The widget replaces progress with the error text,
+  shown as a Markdown `> [!CAUTION]` alert quote (Markian has no dedicated error type).
 
 There must be exactly one terminal result/error. A truncated connection or an EOF without a terminal
 event is reported as an interrupted connection. The widget never automatically resubmits a prompt:
