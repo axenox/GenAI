@@ -60,6 +60,16 @@ $env:GENAI_TEST_HANDLER = 'your.App.mcp_endpoint'
 php vendor/bin/phpunit -c vendor/axenox/genai/phpunit.xml.dist --testsuite integration
 ```
 
+`ConversationErrorFeedbackTest` benoetigt zusaetzlich PostgreSQL als Konversationsspeicher und
+dieselbe Einstellung `GENAI_TEST_HANDLER`. Der Test laedt eine Konversation vor dem Speichern
+zweier Fehler erneut, prueft Feedback und Bewertung, schliesst Schreibzugriffe auf die
+Agentenversion aus und laedt die urspruengliche Diagnose mit ihrer Log-ID. Bei anderen
+Datenbanksystemen wird er explizit uebersprungen. Aufruf im GenAI-Paketverzeichnis:
+
+```shell
+phpunit --configuration phpunit.xml.dist --testsuite integration --filter ConversationErrorFeedbackTest
+```
+
 Die isolierte MySQL-Migrationspruefung klont nur die drei Audit-Tabellen, prueft eindeutige
 Zusammenfuehrungen, mehrdeutige Verlaeufe und die Aufhebung der Sequenzeindeutigkeit ohne
 Neunummerierung. Sie prueft auch das Speichern doppelter Sequenzen und entfernt ihre Schattentabellen:
@@ -78,5 +88,5 @@ Endpoint:
 Tests/Integration/Mcp/assert-endpoint-smoke.ps1 -EndpointSelector axenox.GenAI.ide_mcp_server
 ```
 
-Das geprüfte Protokollverhalten ist unter [MCP-Server testen](../MCP/index.md#automatische-prüfung)
+Das geprüfte Protokollverhalten ist unter [Automatische MCP-Tests](../Development/MCP/Automated_MCP_tests.md#automatische-prüfung)
 beschrieben.

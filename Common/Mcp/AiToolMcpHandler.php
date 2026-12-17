@@ -6,9 +6,7 @@ use axenox\GenAI\Common\AiToolResultString;
 use axenox\GenAI\DataTypes\AiConversationTypeDataType;
 use axenox\GenAI\Factories\AiFactory;
 use exface\Core\CommonLogic\UxonObject;
-use exface\Core\DataTypes\LogLevelDataType;
 use exface\Core\Interfaces\Exceptions\AuthorizationExceptionInterface;
-use exface\Core\Interfaces\Log\LoggerInterface;
 use Mcp\Server\Exception\ToolCallException;
 use Mcp\Server\ClientGateway;
 use Mcp\Server\Handler\ToolHandlerInterface;
@@ -49,15 +47,16 @@ class AiToolMcpHandler implements ToolHandlerInterface
      */
     public function execute(array $arguments, ClientGateway $gateway): mixed
     {
-        if ($this->bridge === null) {
-            throw new ToolCallException('MCP request correlation is unavailable; no tool was executed.');
-        }
-        $context = $this->bridge->current();
-        if ($context['blocked'] || $context['tool_name'] !== $this->toolName) {
-            throw new ToolCallException('MCP request was not persisted; no tool was executed.');
-        }
-        $workbench = McpWorkbenchScope::start();
+        $workbench = null;
         try {
+            if ($this->bridge === null) {
+                throw new ToolCallException('MCP request correlation is unavailable; no tool was executed.');
+            }
+            $context = $this->bridge->current();
+            if ($context['blocked'] || $context['tool_name'] !== $this->toolName) {
+                throw new ToolCallException('MCP request was not persisted; no tool was executed.');
+            }
+            $workbench = McpWorkbenchScope::start();
             $handler = AiFactory::createTaskHandlerFromString($workbench, $this->agentSelector);
             $conversation = AiFactory::createConversation($handler, $context['conversation_id'], ['TYPE' => AiConversationTypeDataType::MCP]);
             $this->bridge->markHandled();
@@ -81,11 +80,7 @@ class AiToolMcpHandler implements ToolHandlerInterface
                 if (AiToolMcpAdapter::getAuthorizationDenial($error) === null) {
                     $resolutionFailure = new AiToolResultString($workbench, '', null, [], [$error]);
                 } else {
-                    try {
-                        $workbench->getLogger()->logException($error);
-                    } catch (\Throwable $loggingError) {
-                        $conversation->reportOperationalError($loggingError);
-                    }
+                    McpLogger::logException($error, $workbench);
                     $resolutionFailure = AiToolMcpAdapter::createRejectedResult(
                         $workbench, 'You are not authorized to call this tool. Choose an allowed tool or request access.'
                     );
@@ -105,12 +100,9 @@ class AiToolMcpHandler implements ToolHandlerInterface
             $result = $resolutionFailure ?? $handler->callTool($task, $call);
             [$result, $denials] = AiToolMcpAdapter::normalizeAuthorizationResult($result);
             foreach ($denials as $denial) {
-                try {
-                    $workbench->getLogger()->logException($denial);
-                } catch (\Throwable $loggingError) {
-                    $conversation->reportOperationalError($loggingError);
-                }
+                McpLogger::logException($denial, $workbench);
             }
+            $logIds = McpLogger::logToolResult($result, $this->toolName, $context['conversation_id']);
             if ($resolutionFailure === null) {
                 foreach ($handler->getToolOperationalErrors() as $error) {
                     $conversation->reportOperationalError($error);
@@ -147,32 +139,25 @@ class AiToolMcpHandler implements ToolHandlerInterface
                 $conversation->reportOperationalError($error);
             }
             try {
-                $logIds = [];
-                foreach ($result->getExceptions() as $error) {
-                    if (LogLevelDataType::compareLogLevels($error->getLogLevel(), LoggerInterface::ERROR) >= 0) {
-                        $logIds[] = $error->getId();
-                    }
-                }
                 return AiToolMcpAdapter::convertResult($result, $logIds);
             } catch (\Throwable $error) {
                 $conversation->reportOperationalError($error);
                 throw new ToolCallException('The tool completed, but its result could not be delivered. Do not retry side effects automatically.', 0, $error);
             }
         } catch (\Throwable $exception) {
-            if ($exception instanceof ToolCallException) {
-                throw $exception;
-            }
             if (isset($conversation)) {
                 $conversation->reportOperationalError($exception);
             } else {
-                try {
-                    $workbench->getLogger()->logException($exception);
-                } catch (\Throwable $ignored) {
-                }
+                McpLogger::logException($exception, $workbench);
+            }
+            if ($exception instanceof ToolCallException) {
+                throw $exception;
             }
             throw new ToolCallException('Unable to handle the MCP tool request.', 0, $exception);
         } finally {
-            McpWorkbenchScope::stop($workbench, $conversation ?? null);
+            if ($workbench !== null) {
+                McpWorkbenchScope::stop($workbench, $conversation ?? null);
+            }
         }
     }
 }

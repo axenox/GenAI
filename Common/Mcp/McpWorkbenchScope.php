@@ -20,18 +20,26 @@ abstract class McpWorkbenchScope
      */
     public static function start() : Workbench
     {
-        $workbench = Workbench::startNewInstance();
+        $workbench = null;
         try {
+            $workbench = new Workbench();
+            $workbench->start();
             $workbench->getSecurity()->authenticate(new CliEnvAuthToken());
             return $workbench;
         } catch (\Throwable $exception) {
-            self::stop($workbench);
+            $exception = McpLogger::logException($exception, $workbench);
+            if ($workbench !== null) {
+                self::stop($workbench);
+            }
             throw $exception;
         }
     }
 
     /**
      * Shutdown failures must not discard an already completed tool result or corrupt the protocol.
+     *
+     * The model loader owns a connection outside the data manager. Close it explicitly,
+     * even if shutdown fails, so implicit read transactions cannot outlive this scope.
      * 
      * @param WorkbenchInterface $workbench
      * @param AiConversationInterface|null $conversation
@@ -46,9 +54,25 @@ abstract class McpWorkbenchScope
                 if ($conversation !== null) {
                     $conversation->reportOperationalError($error);
                 } else {
-                    $workbench->getLogger()->logException($error);
+                    McpLogger::logException($error, $workbench);
                 }
-            } catch (\Throwable $ignored) {
+            } catch (\Throwable $loggingError) {
+                McpLogger::logException($error, $workbench);
+                McpLogger::logException($loggingError, $workbench);
+            }
+            try {
+                $workbench->data()?->disconnectAll();
+            } catch (\Throwable $disconnectError) {
+                McpLogger::logException($disconnectError, $workbench);
+            }
+        } finally {
+            try {
+                $connection = $workbench->model()->getModelLoader()?->getDataConnection();
+                if ($connection !== null && $connection->isConnected()) {
+                    $connection->disconnect();
+                }
+            } catch (\Throwable $disconnectError) {
+                McpLogger::logException($disconnectError, $workbench);
             }
         }
     }

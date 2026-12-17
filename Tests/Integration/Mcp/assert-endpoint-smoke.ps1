@@ -35,25 +35,39 @@ try {
         }
     }
 
-    foreach ($id in 1..11) {
+    foreach ($id in 1..13) {
         if (-not ($responses | Where-Object { $_.id -eq $id })) {
             throw "Missing JSON-RPC response for request id $id"
         }
     }
 
     $toolsResponse = $responses | Where-Object { $_.id -eq 2 } | Select-Object -First 1
-    $searchTool = $toolsResponse.result.tools | Where-Object { $_.name -eq 'SearchModelComponents' }
+    $componentTool = $toolsResponse.result.tools | Where-Object { $_.name -eq 'SearchComponents' }
+    if (-not $componentTool) {
+        throw "tools/list did not advertise SearchComponents"
+    }
+    if ($componentTool.inputSchema.required -contains 'search_query') {
+        throw "SearchComponents schema must allow an omitted search_query"
+    }
+    foreach ($id in 12, 13) {
+        $componentCall = $responses | Where-Object { $_.id -eq $id } | Select-Object -First 1
+        if ($null -eq $componentCall.result -or $componentCall.result.isError -eq $true -or $null -ne $componentCall.error) {
+            throw "Valid SearchComponents call $id failed"
+        }
+    }
+
+    $searchTool = $toolsResponse.result.tools | Where-Object { $_.name -eq 'SearchModel' }
     if (-not $searchTool) {
-        throw "tools/list did not advertise SearchModelComponents"
+        throw "tools/list did not advertise SearchModel"
     }
     if ($searchTool.inputSchema.required -notcontains 'search_query') {
-        throw "SearchModelComponents schema did not require search_query"
+        throw "SearchModel schema did not require search_query"
     }
 
     foreach ($id in 3, 9, 10, 11) {
         $validCall = $responses | Where-Object { $_.id -eq $id } | Select-Object -First 1
         if ($null -eq $validCall.result -or $validCall.result.isError -eq $true -or $null -ne $validCall.error) {
-            throw "Valid SearchModelComponents call $id failed"
+            throw "Valid SearchModel call $id failed"
         }
     }
 

@@ -4,49 +4,27 @@
 
 Der Client startet und beendet den Server als PHP-Prozess. Jeder Prozess bedient einen
 Power-UI-Endpoint über Standardeingabe und -ausgabe (stdio). Eine MCP-URL oder ein eigener
-Webserver ist nicht nötig.
+Webserver ist nicht nötig. Wie Client, LLM und Power UI zusammenarbeiten, zeigt die
+[Übersicht](index.md#so-funktioniert-es).
 
-## Endpoint in Power UI einrichten
+## Endpoint vorbereiten
 
-1. Öffnen Sie unter **Administration → AI** die Seite **MCP Servers** und erstellen Sie
-   einen Server mit einer aktivierten Version.
-2. Verwenden Sie den Prototyp `McpServer` (`axenox/genai/AI/Agents/McpServer.php`). Lassen Sie
-   die Modellverbindung leer; der Endpoint ruft kein LLM auf.
-3. Konfigurieren Sie `tools` in `CONFIG_UXON` der Version, weisen Sie ihr Skills zu oder
-   kombinieren Sie beides.
-4. Notieren Sie den vollständigen Alias, etwa `axenox.GenAI.ide_mcp_server`. Verwenden Sie
-   in der Client-Konfiguration diesen Alias statt des Anzeigenamens.
-
-Beispiel für eine schreibgeschützte Modellsuche:
-
-```json
-{
-  "tools": {
-    "SearchModelComponents": {
-      "alias": "axenox.GenAI.ModelSearchTool",
-      "description": "Searches model components and their usages."
-    }
-  }
-}
-```
-
-Skills stellen ihre direkten und verschachtelten Tools bereit, nicht jedoch ihre Anweisungen
-oder Concepts. Direkt konfigurierte Tools haben bei gleichen Namen Vorrang. Hinweise für alle
-Tools können Sie als Markdown im Feld **Instructions** der Version hinterlegen. Die Clients
-erhalten den Text unverändert, ohne Platzhalterauflösung, und entscheiden, wie sie ihn verwenden.
+[Legen Sie zuerst den MCP-Server in Power UI an](Creating_MCP_servers.md): Er benötigt eine aktivierte
+Version und ihre Tools. Notieren Sie den vollständigen Alias, etwa `axenox.GenAI.ide_mcp_server`.
+Verwenden Sie in der Client-Konfiguration diesen Alias statt des Anzeigenamens.
 
 ## Startbefehl vorbereiten
 
 Führen Sie `php -v` auf dem Host aus, auf dem der MCP-Prozess laufen soll. GenAI benötigt PHP
-8.2 oder neuer und verwendet `mcp/sdk` 0.10.x. Falls der Client `php` nicht findet, geben Sie
-den absoluten Pfad zum Programm an (`php.exe` unter Windows).
+8.2 oder neuer. Falls der Client `php` nicht findet, geben Sie den absoluten Pfad zum Programm
+an (`php.exe` unter Windows).
 
 Verwenden Sie den absoluten Pfad zu `vendor/bin/mcp` in Ihrer ExFace-Installation. Fehlt der
 Composer-Launcher in einem GenAI-Quellcode-Checkout, verwenden Sie stattdessen
 `vendor/axenox/genai/bin/mcp`. Das Arbeitsverzeichnis ist das Stammverzeichnis der
 ExFace-Installation, nicht unbedingt das IDE-Projektverzeichnis. Bei Remote-Sitzungen oder
 Containern müssen PHP und die Pfade dort verfügbar sein, wo der Client den Server startet.
-Workbench authentifiziert den Betriebssystembenutzer, unter dem PHP läuft.
+Die Tools laufen mit den Power-UI-Berechtigungen des Betriebssystembenutzers, unter dem PHP läuft.
 
 ## Visual Studio Code
 
@@ -89,7 +67,7 @@ ohne bestehende Einträge zu ersetzen. Passen Sie die Pfade und den Endpoint-Sel
    **Chat: Open Customizations** aus und wählen Sie **MCP Servers**.
 2. Klicken Sie bei `WorkbenchMCP` auf **Start** und prüfen Sie eine etwaige Vertrauensabfrage.
 3. Wählen Sie in der Chat-Eingabe **Agent** (nicht **Ask**). Bitten Sie Copilot:
-   **Suche mit `SearchModelComponents` von `WorkbenchMCP` nach `AI_AGENT`.**
+   **Suche mit `SearchModel` von `WorkbenchMCP` nach `AI_AGENT`.**
    Prüfen und genehmigen Sie den Aufruf bei Bedarf. Klappen Sie ihn auf und prüfen Sie, ob das
    Tool ein Ergebnis geliefert hat. Eine Chat-Antwort allein bestätigt die Verbindung nicht.
 
@@ -164,12 +142,12 @@ Verbindungs- und Protokolloptionen beschreibt
 
 | Problem | Was Sie prüfen können |
 | --- | --- |
-| Der Server startet nicht | Prüfen Sie **Show Output** in VS Code, falls verfügbar, oder die MCP-Protokolle in PhpStorm. Prüfen Sie PHP, Skriptpfad, Arbeitsverzeichnis, Betriebssystem-Authentifizierung und ob der Selektor eine aktive `McpServer`-Version findet. |
+| Der Server startet nicht | Prüfen Sie **Show Output** in VS Code, falls verfügbar, oder die MCP-Protokolle in PhpStorm. Sie enden mit einer `Log ID`: Suchen Sie sie im Power-UI-Fehlermonitor. Prüfen Sie PHP, Skriptpfad, Arbeitsverzeichnis, Betriebssystem-Authentifizierung und ob der Selektor eine aktive MCP-Server-Version findet. |
 | Ein Tool fehlt | Prüfen Sie `tools/list` in Inspector. Fehlt das Tool auch dort, prüfen Sie Tools und Skills des Endpoints und starten Sie ihn neu. Ist das Tool dort vorhanden, prüfen Sie die Tool-Einstellungen des Clients. |
-| Der Client meldet einen Protokoll-Parserfehler | Leiten Sie Anwendungs- und PHP-Diagnosen nach `STDERR`. Jede nicht leere Zeile auf `STDOUT` muss eine MCP-JSON-RPC-Nachricht sein. |
+| Der Client meldet einen Protokoll-Parserfehler | Ein eigenes Tool oder Skript hat Text auf die Standardausgabe des MCP-Prozesses geschrieben. Lassen Sie es von einem Entwickler prüfen - siehe [CLI-MCP-Server](../Development/MCP/MCP_servers_via_CLI.md#regeln-für-tools-und-eigenen-code). |
 
 Starten Sie den MCP-Prozess nach Änderungen an Tools, Skills, Skill-Zuordnungen, Anweisungen
-oder PHP-Code neu. Unter [MCP-Konversationsprotokoll](MCP_conversation_logging.md) erfahren
-Sie, wie Sie Aufrufe und Ergebnisse in Power UI prüfen.
+oder PHP-Code neu. Unter [MCP-Server anlegen](Creating_MCP_servers.md#aufrufe-und-fehler-prüfen)
+erfahren Sie, wie Sie Aufrufe und Ergebnisse in Power UI prüfen.
 
-Befehle für Inspector und automatische Prüfungen finden Sie unter [MCP-Server testen](Testing_MCP_Servers.md).
+Befehle für Inspector finden Sie unter [MCP-Server testen](Testing_MCP_Servers.md).

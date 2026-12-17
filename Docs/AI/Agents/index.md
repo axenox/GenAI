@@ -21,7 +21,7 @@ configured directly in `CONFIG_UXON` or contributed by skills assigned to the en
 The version's **Instructions** field is sent to MCP clients as static Markdown. Placeholders
 are not rendered. Skill instructions, skill concepts and model connections are not loaded.
 
-See the [MCP configuration reference](../../MCP/index.md#conversation-logging-and-grouping) for
+See [Creating MCP servers](../../MCP/Creating_MCP_servers.md#group-the-calls-in-conversations) for
 conversation grouping, inactivity timeouts, development mode and client chat identifiers.
 
 ## Shared conversation history

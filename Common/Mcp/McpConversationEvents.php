@@ -5,6 +5,7 @@ use axenox\GenAI\AI\Agents\McpServer;
 use axenox\GenAI\Common\AiToolCall;
 use axenox\GenAI\DataTypes\AiConversationTypeDataType;
 use axenox\GenAI\Factories\AiFactory;
+use exface\Core\Exceptions\RuntimeException;
 use Mcp\Schema\Request\CallToolRequest;
 use Mcp\Server\Event\ErrorEvent;
 use Mcp\Server\Event\RequestEvent;
@@ -42,6 +43,12 @@ class McpConversationEvents implements EventDispatcherInterface
      */
     public function dispatch(object $event) : object
     {
+        if ($event instanceof ErrorEvent) {
+            McpLogger::logException($event->getThrowable() ?? new RuntimeException(
+                'MCP ' . $event->getRequest()::getMethod() . ' failed ('
+                . $event->getError()->code . '): ' . $event->getError()->message
+            ));
+        }
         if ($event instanceof RequestEvent && $event->getRequest() instanceof CallToolRequest) {
             $this->start($event);
         } elseif (($event instanceof ResponseEvent || $event instanceof ErrorEvent)
@@ -106,11 +113,8 @@ class McpConversationEvents implements EventDispatcherInterface
         } catch (\Throwable $error) {
             if (isset($conversation)) {
                 $conversation->reportOperationalError($error);
-            } elseif ($workbench !== null) {
-                try {
-                    $workbench->getLogger()->logException($error);
-                } catch (\Throwable $ignored) {
-                }
+            } else {
+                McpLogger::logException($error, $workbench);
             }
         } finally {
             $this->bridge->put($key, $context);
@@ -175,12 +179,7 @@ class McpConversationEvents implements EventDispatcherInterface
                 $conversation->reportOperationalError($error);
             }
         } catch (\Throwable $error) {
-            if ($workbench !== null) {
-                try {
-                    $workbench->getLogger()->logException($error);
-                } catch (\Throwable $ignored) {
-                }
-            }
+            McpLogger::logException($error, $workbench);
         } finally {
             $this->bridge->remove($key);
             if ($workbench !== null) {

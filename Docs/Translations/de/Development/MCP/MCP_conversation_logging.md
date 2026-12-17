@@ -1,12 +1,14 @@
 # MCP-Konversationsprotokoll
 
-[English](../../../MCP/MCP_conversation_logging.md)
+[English](../../../../Development/MCP/MCP_conversation_logging.md)
+
+Wie MCP-Aufrufe in der gemeinsamen Konversationsübersicht gespeichert werden. Designer finden die Übersicht
+und die Gruppierungseinstellungen unter
+[MCP-Server anlegen](../../MCP/Creating_MCP_servers.md#aufrufe-und-fehler-prüfen). Fehler werden
+separat ins zentrale Protokoll geschrieben - siehe
+[CLI-MCP-Server](MCP_servers_via_CLI.md#protokollierung-und-fehler).
 
 ## Was die Konversationsübersicht aufzeichnet
-
-Öffnen Sie in Power UI **Administration → AI → MCP Servers**. Wählen Sie den Endpoint und
-öffnen Sie **Details** für eine protokollierte Konversation. Unter **Conversation** sehen Sie
-Nachrichten und Warnungen; unter **Tool calls** finden Sie einzelne Aufrufe und ihre Argumente.
 
 MCP verwendet die gemeinsame Konversationsübersicht ohne LLM-Verbindung. Jede `tools/call`-Anfrage
 erzeugt **vor** SDK-Validierung oder Ausführung eine `tool`-Nachricht. Das typisierte Ergebnis
@@ -28,16 +30,11 @@ Anfragen und Ergebnisse, keine externen KI-Instructions, Benutzerprompts, Antwor
 oder Abrechnungsdaten. Ohne explizite Chat-ID ist das Protokoll eine **MCP-Sitzung**, nicht genau ein
 VS-Code-Chat.
 
-## Konversationsgruppierung konfigurieren
+## Konversationsgruppierung
 
-Diese optionalen Eigenschaften stehen in `CONFIG_UXON` der Endpoint-Version. Die Einrichtung
-des Endpoints beschreibt [CLI-MCP-Server verwenden](Using_CLI_MCP_servers.md).
-
-| UXON-Eigenschaft | Standard | Bedeutung |
-| --- | --- | --- |
-| `conversation_inactivity_timeout_seconds` | `300` | Positives ganzzahliges Inaktivitätsfenster, das bei jedem Anfrageeingang verlängert wird. An der Grenze beginnt eine neue Konversation. |
-| `conversation_grouping_scope` | `"session"` | `"session"` trennt MCP-Sitzungen; `"user"` kombiniert Sitzungen desselben authentifizierten Benutzers und derselben exakten Endpoint-Version. |
-| `devmode` | `false` | Neue Konversationen unabhängig von einer Modellverbindung als Entwicklungsaktivität kennzeichnen. Bestehende behalten ihre Klassifizierung. |
+Die optionalen UXON-Eigenschaften `conversation_inactivity_timeout_seconds`, `conversation_grouping_scope`
+und `devmode` beschreibt [MCP-Server anlegen](../../MCP/Creating_MCP_servers.md#aufrufe-in-konversationen-gruppieren).
+Dieses Kapitel erklärt, wie sie angewendet werden.
 
 Beispielsweise gehören Anfragen um 14:00, 14:04 und 14:08 zusammen; um 14:14 beginnt eine neue
 Konversation. Benutzergruppierung kann parallele Clients und Chats zusammenfassen. Die Grenzen
@@ -103,4 +100,4 @@ des Clients werden nicht als Task-Konfiguration importiert. Optionale IDs sind s
 `null`; Anfrage-IDs behalten ihren Zeichenketten-/Ganzzahltyp.
 
 Automatische Prüfungen und Tests in einer laufenden Installation beschreibt
-[Konversationsprotokoll prüfen](Testing_MCP_Servers.md#konversationsprotokoll-prüfen).
+[Konversationsprotokoll prüfen](Automated_MCP_tests.md#konversationsprotokoll-prüfen).

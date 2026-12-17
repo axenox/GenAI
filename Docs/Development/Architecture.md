@@ -1,10 +1,4 @@
-# Developer architecture
-
-[Deutsch](../../Translations/de/AI/Developer/index.md)
-
-This page defines the responsibility boundaries of the GenAI building blocks. The detail pages document their concrete configuration and available prototypes.
-
-## Architecture at a glance
+# GenAI components architecture at a glance
 
 | Element | Responsibility | Should | Should not |
 | --- | --- | --- | --- |
@@ -137,65 +131,3 @@ flowchart TD
 ```
 
 Example: an "Invoice review" skill contains review instructions, a concept with mandatory approval rules, and a tool that loads one invoice on demand. The tool does not decide approval by itself; the agent or workflow validates the result against declared outcomes.
-
-## Autonomous execution
-
-### `AI_AUTONOMOUS`: scheduled agent execution
-
-`AI_AUTONOMOUS` associates an agent with an app and scheduler. Its description and flow diagram document the scheduled run. `Turn ON` and `Turn OFF` enable or disable the underlying scheduler through customizing.
-
-This configuration answers **when** and **which agent** is started. It does not automatically define multi-step routing, retries, human gates, or idempotent side effects. Those requirements belong in an agentic workflow.
-
-### Agentic workflow: controlled orchestration
-
-A workflow separates deterministic control from probabilistic agent work:
-
-- The workflow chooses steps, transitions, limits, retries, and permission boundaries.
-- An agent handles only the bounded task of its agent node.
-- Power UI actions remain the execution boundary for authorized operations.
-- Model responses may route execution only through declared and validated outcomes.
-- Every agent node creates its own conversation for its exact agent version.
-- The workflow run provides the parent timeline and links child conversations.
-
-```mermaid
-flowchart TD
-    Scheduler --> Start[Start workflow run]
-    Start --> Load[Action: load work items]
-    Load --> HasItems{Items available?}
-    HasItems -->|No| Done[Exit: nothing to do]
-    HasItems -->|Yes| ForEach[For each item]
-    ForEach --> Plan[Agent node: analyze and plan]
-    Plan --> Validate{Validated outcome}
-    Validate -->|needs input| Human[Human gate or waiting state]
-    Validate -->|ready| Apply[Authorized action]
-    Validate -->|invalid| Failed[Fail step]
-    Apply --> Verify[Agent or action: verify result]
-    Verify --> ItemDone[Finish item step]
-    Human --> ItemDone
-    ItemDone --> Complete[Finish workflow run]
-```
-
-The existing `WorkflowRunLog` persists runs and ordered steps including status, outcome, duration, errors, and an optional child conversation. A general configurable workflow engine with definitions, graph validation, waiting, and human gates remains target architecture; its status is documented in the [agentic workflow roadmap](../../Roadmap/Agentic_workflows.md).
-
-## Implementation rules
-
-1. Give every agent one bounded domain role.
-2. Version changes to instructions, tools, skills, concepts, or response contracts when existing runs must remain reproducible.
-3. Use concepts only for context needed automatically and regularly.
-4. Use tools for optional data and bounded operations.
-5. Validate tool arguments and structured model responses before use.
-6. Let schedulers start; let workflows route and retry.
-7. Perform side effects through authorized actions or narrowly scoped tools.
-8. Use a separate conversation for every agent version.
-9. Store large results as artifacts or source data and link them instead of duplicating them in run logs.
-10. Record technical failures separately from domain outcomes.
-
-## Detailed references
-
-- [Agents](../Agents/index.md)
-- [Prompting](../Agents/prompting.md)
-- [Conversations](../Conversations/index.md)
-- [Skills](../Skills/index.md)
-- [Tools](../Tools/index.md)
-- [Concepts](../Concepts/index.md)
-- [Agentic workflow roadmap](../../Roadmap/Agentic_workflows.md)

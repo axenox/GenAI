@@ -15,7 +15,7 @@ passen Sie Skriptpfad, Selektor und Tool bei Bedarf an:
 ```powershell
 npm install --global @modelcontextprotocol/inspector
 mcp-inspector --cli php .\vendor\bin\mcp axenox.GenAI.ide_mcp_server --method tools/list --format json
-mcp-inspector --cli php .\vendor\bin\mcp axenox.GenAI.ide_mcp_server --method tools/call --tool-name SearchModelComponents --tool-arg search_query=AI_AGENT
+mcp-inspector --cli php .\vendor\bin\mcp axenox.GenAI.ide_mcp_server --method tools/call --tool-name SearchModel --tool-arg search_query=AI_AGENT
 ```
 
 Die interaktive Oberfläche öffnen Sie mit
@@ -23,40 +23,8 @@ Die interaktive Oberfläche öffnen Sie mit
 Um die Trennung zweier Endpoints zu prüfen, rufen Sie `tools/list` für beide Selektoren auf
 und vergleichen jedes Ergebnis mit der jeweiligen Endpoint-Konfiguration.
 
-## Automatische Prüfung
+Öffnen Sie nach einem Aufruf den Endpoint unter **Administration → AI → MCP Servers**: Aufruf und
+Ergebnis erscheinen in der Konversationsübersicht. Siehe
+[MCP-Server anlegen](Creating_MCP_servers.md#aufrufe-und-fehler-prüfen).
 
-Führen Sie im **GenAI-Paketverzeichnis** `composer test:unit` für die Workbench-unabhängigen
-Tests aus. [Tests](../Testing/index.md) beschreibt die Ausführung innerhalb von ExFace.
-Wenden Sie für den Beispiel-Endpoint zuerst die Konversationsschema- und Modellmigrationen an.
-Führen Sie dann aus:
-
-```powershell
-.\Tests\Integration\Mcp\assert-endpoint-smoke.ps1 -EndpointSelector axenox.GenAI.ide_mcp_server
-```
-
-Der Smoke-Test prüft das angebotene Schema, Argumentnormalisierung, schreibgeschützte Aufrufe
-mit Text und Zahlen, die Ablehnung ungültiger Argumente, die Verarbeitung nach Fehlern und
-sauberes `STDOUT`. Das Beispiel-Tool hat keine Enum-Werte oder Standardargumente; dafür ist
-ein Tool mit entsprechenden Metadaten erforderlich. Sie können die JSON-RPC-Testdaten auch
-direkt übergeben:
-
-```powershell
-Get-Content .\Tests\Integration\Mcp\endpoint-smoke.jsonl | php .\bin\mcp axenox.GenAI.ide_mcp_server
-```
-
-Ohne Client wartet der gestartete Prozess auf Anfragen über `STDIN`. Das Schließen von
-`STDIN` beendet den Prozess.
-
-## Konversationsprotokoll prüfen
-
-`McpConversationContractTest` prüft Gruppierungsgrenzen, die Trennung expliziter Chats,
-Anfrage-/Fiber-Isolation, gesperrte Ausführung bei fehlender initialer Speicherung, Ablehnungen
-durch das SDK vor der Ausführung und Konvertierung dauerhafter Diagnosen. Diese Workbench-
-unabhängigen Tests beweisen weder konkurrierende Datenbankvergabe noch Autorisierung. Ohne
-die erforderlichen Migrationen bleiben Tool-Aufrufe beim Live-Smoke-Test absichtlich gesperrt,
-statt ohne Protokoll ausgeführt zu werden.
-
-Prüfen Sie in der konfigurierten Installation auch initiale und abgeschlossene Nachrichten,
-abgewiesene Versuche, gemeinsame Gruppierung und überlappende Anfragen. Der Smoke-Test sendet
-absichtlich ungültige Anfragen; Warnungen im [Konversationsprotokoll](MCP_conversation_logging.md)
-sind deshalb zu erwarten.
+Entwickler finden die automatischen Tests unter [Automatische MCP-Tests](../Development/MCP/Automated_MCP_tests.md).

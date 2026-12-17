@@ -7,6 +7,7 @@ use axenox\GenAI\Common\Mcp\McpCallToolHandler;
 use axenox\GenAI\Common\Mcp\McpConversationEvents;
 use axenox\GenAI\Common\Mcp\McpRequestBridge;
 use axenox\GenAI\Common\Mcp\McpWorkbenchScope;
+use axenox\GenAI\Common\Mcp\McpLogger;
 use Mcp\Server\Capability\Registry;
 use Mcp\Server\Capability\Registry\ReferenceHandler;
 use Mcp\Server\Handler\Request\CallToolHandler;
@@ -47,7 +48,8 @@ abstract class McpFactory
                 throw new \InvalidArgumentException('An MCP endpoint must use the McpServer prototype.');
             }
             $exactSelector = $handler->getSelector()->toString();
-            $builder = Server::builder()->setServerInfo(
+            $logger = new McpLogger();
+            $builder = Server::builder()->setLogger($logger)->setServerInfo(
                 $handler->getName(),
                 $handler->getVersion(),
                 'Exposes tools configured on the selected ExFace MCP endpoint.'
@@ -55,13 +57,15 @@ abstract class McpFactory
 
             $bridge = new McpRequestBridge();
             $events = new McpConversationEvents($exactSelector, Uuid::v4()->toRfc4122(), $bridge);
-            $registry = new Registry($events);
+            $registry = new Registry($events, $logger);
             $builder->setRegistry($registry)->setEventDispatcher($events)->addRequestHandler(
-                new McpCallToolHandler(new CallToolHandler($registry, new ReferenceHandler()), $bridge)
+                new McpCallToolHandler(new CallToolHandler($registry, new ReferenceHandler(), $logger), $bridge)
             );
             (new McpCapabilityRegistry($exactSelector, $bridge))->registerTools($builder, $handler);
 
             return $builder->build();
+        } catch (\Throwable $error) {
+            throw McpLogger::logException($error, $workbench);
         } finally {
             McpWorkbenchScope::stop($workbench);
         }

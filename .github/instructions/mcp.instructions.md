@@ -1,7 +1,7 @@
 ---
 description: "Use when working on the GenAI MCP server, MCP tool adapters, STDIO transport, endpoint configuration, or MCP tests"
 name: "MCP server"
-applyTo: "{AI/Agents/McpServer.php,Common/Mcp/**/*.php,Common/Tasks/AiMcpTask.php,Factories/McpFactory.php,Facades/AiMcpCliServerFacade.php,bin/mcp,Tests/**/Mcp/**,Docs/MCP/**,Docs/Translations/de/MCP/**}"
+applyTo: "{AI/Agents/McpServer.php,Common/Mcp/**/*.php,Common/Tasks/AiMcpTask.php,Factories/McpFactory.php,Facades/AiMcpCliServerFacade.php,bin/mcp,Tests/**/Mcp/**,Docs/MCP/**,Docs/Development/MCP/**,Docs/Translations/de/MCP/**,Docs/Translations/de/Development/MCP/**}"
 ---
 # MCP server
 
@@ -39,5 +39,7 @@ The GenAI MCP server exposes tools from one enabled, versioned `McpServer` task 
 
 ## Documentation
 
-- Update `Docs/MCP/index.md` and `Docs/Translations/de/MCP/index.md` together when MCP behavior, configuration, commands, paths, or limitations change.
-- Keep testing commands synchronized with `Docs/Testing/index.md`, its German counterpart, and `Tests/Unit/Readme.md`.
+- Keep designer-facing and developer-facing documentation apart. Designers need to know how to create, configure, connect and test an MCP server - it works like an agent: tools, skills, versions and instructions, but no LLM connection. Put this in `Docs/MCP` (and `Docs/Translations/de/MCP`) and keep it free of events, SDK, Workbench lifecycle and logging internals.
+- Put architecture, component lifecycle (when a Workbench or the logger is started and stopped), logging, conversation recording and test details in `Docs/Development/MCP` (and `Docs/Translations/de/Development/MCP`).
+- Update the designer docs (`Docs/MCP/*`) and the developer docs (`Docs/Development/MCP/*`) together with their German counterparts when MCP behavior, configuration, commands, paths, or limitations change. Keep the Mermaid diagrams in `Docs/MCP/index.md` and `Docs/Development/MCP/MCP_servers_via_CLI.md` synchronized with the code: when a scope, component or logging boundary changes, change the diagrams too.
+- Keep testing commands synchronized with `Docs/Testing/index.md`, its German counterpart, `Docs/Development/MCP/Automated_MCP_tests.md` and `Tests/Unit/Readme.md`.

@@ -56,6 +56,16 @@ $env:GENAI_TEST_HANDLER = 'your.App.mcp_endpoint'
 php vendor/bin/phpunit -c vendor/axenox/genai/phpunit.xml.dist --testsuite integration
 ```
 
+`ConversationErrorFeedbackTest` additionally requires PostgreSQL conversation storage and the
+same `GENAI_TEST_HANDLER` setting. It restores a conversation before saving two errors, checks
+feedback and rating persistence, verifies that no agent-version writes occur, and reloads the
+original diagnostic with its log ID. It skips explicitly on other database engines.
+From the GenAI package directory:
+
+```shell
+phpunit --configuration phpunit.xml.dist --testsuite integration --filter ConversationErrorFeedbackTest
+```
+
 The isolated MySQL legacy migration fixture clones only the three audit tables, checks
 reliable merges, ambiguous histories, and removal of sequence uniqueness without renumbering.
 It also verifies that duplicate sequences can be stored, then removes its shadow tables:
@@ -73,4 +83,4 @@ The MCP endpoint smoke test starts the real STDIO server and requires a configur
 Tests/Integration/Mcp/assert-endpoint-smoke.ps1 -EndpointSelector axenox.GenAI.ide_mcp_server
 ```
 
-See [MCP server testing](../MCP/index.md#automated-verification) for the verified protocol behavior.
+See [MCP server testing](../Development/MCP/Automated_MCP_tests.md#automated-verification) for the verified protocol behavior.

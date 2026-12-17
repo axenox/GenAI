@@ -22,7 +22,7 @@ Endpunktversion zugeordnet sind. Das Feld **Instructions** der Version wird als 
 Markdown an MCP-Clients gesendet. Platzhalter werden nicht aufgelöst. Skill-Instructions,
 Skill-Concepts und Modellverbindungen werden nicht geladen.
 
-Die [MCP-Konfigurationsreferenz](../../MCP/index.md#konversationsprotokoll-und-gruppierung) beschreibt
+Die Seite [MCP-Server anlegen](../../MCP/Creating_MCP_servers.md#aufrufe-in-konversationen-gruppieren) beschreibt
 Konversationsgruppierung, Inaktivitätszeitfenster, Entwicklungsmodus und Chat-IDs von Clients.
 
 ## Gemeinsamer Konversationsverlauf

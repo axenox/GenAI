@@ -1,12 +1,13 @@
 # MCP conversation logging
 
-[Deutsch](../Translations/de/MCP/MCP_conversation_logging.md)
+[Deutsch](../../Translations/de/Development/MCP/MCP_conversation_logging.md)
+
+How MCP calls are recorded in the shared conversation monitor. Designers find the monitor and the
+grouping settings in [Creating MCP servers](../../MCP/Creating_MCP_servers.md#review-calls-and-errors).
+Errors are written to the central log separately - see
+[CLI MCP servers](MCP_servers_via_CLI.md#logging-and-errors).
 
 ## What the monitor records
-
-In Power UI, open **Administration → AI → MCP Servers**. Select the endpoint and open
-**Details** for a recorded conversation. Use the **Conversation** tab for messages and warnings
-or **Tool calls** to inspect individual calls and their arguments.
 
 MCP uses the shared conversation monitor without an LLM connection. Each `tools/call` request
 creates one `tool` message **before** SDK validation or invocation, then enriches that same message
@@ -26,18 +27,13 @@ endpoint name, first requested tool, and start time. They contain only framework
 and results, not external AI instructions, user prompts, answers, token counts, or billing data.
 Without an explicit chat identifier, interpret the log as an **MCP session**, not one VS Code chat.
 
-## Configure conversation grouping
+## Conversation grouping
 
-Set these optional properties in the endpoint version's `CONFIG_UXON`. For endpoint setup, see
-[Using CLI MCP servers](Using_CLI_MCP_servers.md).
+The optional UXON properties `conversation_inactivity_timeout_seconds`, `conversation_grouping_scope`
+and `devmode` are described in [Creating MCP servers](../../MCP/Creating_MCP_servers.md#group-the-calls-in-conversations).
+This chapter explains how they are applied.
 
-| UXON property | Default | Meaning |
-| --- | --- | --- |
-| `conversation_inactivity_timeout_seconds` | `300` | Positive integer inactivity window, extended at each request receipt. At the boundary, a new conversation starts. |
-| `conversation_grouping_scope` | `"session"` | `"session"` separates MCP sessions; `"user"` combines sessions for the authenticated user and exact endpoint version. |
-| `devmode` | `false` | Classify new conversations as development activity, independently of any model connection. Existing conversations keep their classification. |
-
-For example, requests at 14:00, 14:04, and 14:08 share a conversation; at 14:14 a new one starts.
+For example, requests at 14:00, 14:04 and 14:08 share a conversation; at 14:14 a new one starts.
 User grouping may combine simultaneous clients and chats. Endpoint-version and authenticated-user
 boundaries always apply. `TOPIC_ID` is correlation metadata, never an authorization credential.
 Unique active grouping keys and conditional DataSheet updates serialize group allocation without
@@ -95,4 +91,4 @@ The invocation handler explicitly maps trusted bridge metadata to this UXON; cli
 are not imported as task configuration. Optional IDs default to `null`, and request IDs retain
 their string/integer type.
 
-For automated and live checks, see [Verify conversation logging](Testing_MCP_Servers.md#verify-conversation-logging).
+For automated and live checks, see [Verify conversation logging](Automated_MCP_tests.md#verify-conversation-logging).

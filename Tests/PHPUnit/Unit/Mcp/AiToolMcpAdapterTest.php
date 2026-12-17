@@ -25,7 +25,7 @@ class AiToolMcpAdapterTest extends TestCase
 
         $definition = (new AiToolMcpAdapter($tool))->createDefinition();
 
-        $this->assertSame('SearchModelComponents', $definition->name);
+        $this->assertSame('SearchComponents', $definition->name);
         $this->assertSame("Search model components.\n\nUse canonical aliases.", $definition->description);
         $this->assertSame(['search_query'], $definition->inputSchema['required']);
         $this->assertFalse($definition->inputSchema['additionalProperties']);
@@ -82,7 +82,7 @@ class AiToolMcpAdapterTest extends TestCase
     private function createTool(array $parameters, ?string $description = null, ?string $rules = null) : AiToolInterface
     {
         $tool = $this->createMock(AiToolInterface::class);
-        $tool->method('getName')->willReturn('SearchModelComponents');
+        $tool->method('getName')->willReturn('SearchComponents');
         $tool->method('getDescription')->willReturn($description);
         $tool->method('getRules')->willReturn($rules);
         $tool->method('getArguments')->willReturn($parameters);

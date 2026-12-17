@@ -2,26 +2,68 @@
 
 [Deutsch](../Translations/de/MCP/index.md)
 
-GenAI uses the Model Context Protocol (MCP) to make ExFace tools available in clients such as
-VS Code. In Power UI, define an enabled, versioned `McpServer` endpoint and choose the tools it
-exposes. The client launches the endpoint as a PHP process and communicates over standard input
-and output (stdio). You do not need a separate web server for MCP.
+The Model Context Protocol (MCP) lets AI assistants in tools like VS Code or PhpStorm use tools
+from your Power UI installation - for example, to search the metamodel or read and write tickets.
+You configure an MCP server in Power UI much like an AI agent: choose its tools, add instructions
+for the assistant and publish a version. The IDE then starts the server on demand.
 
-The MCP adapter combines each tool's normal description with its usage rules.
-For disabled tools, it advertises the disabled reason instead of evaluating rules.
-The tool remains listed so clients can explain what must be configured to enable it.
-Reading the tool's normal description alone does not check its availability.
+## How it works
 
-Failed tool results include `Log ID: xxx` references for their error-level exceptions, matching the
-IDs in the Power UI error monitor. Use these IDs to find the full server-side error details.
-Validation rejections without a logged exception do not have a log reference.
-These IDs refer to the installation running the MCP process. A log ID inside an HTTP response
-body belongs to the remote API instead; look it up in that API server's logs.
+```mermaid
+flowchart LR
+    Dev(["Developer"])
 
-<!-- BEGIN SubPageList:depth=1 -->
-  - [MCP conversation logging](MCP_conversation_logging.md)
-  - [Testing MCP servers](Testing_MCP_Servers.md)
-  - [Using CLI MCP servers](Using_CLI_MCP_servers.md)
+    subgraph Client["Your computer"]
+        VSC["VS Code<br/>Copilot Chat"]
+    end
 
+    LLM["LLM<br/>(model provider)"]
 
-<!-- END SubPageList -->
+    subgraph PowerUI["Power UI installation"]
+        MCP["MCP server<br/>(started by VS Code)"]
+        WB["Workbench<br/>runs the tools with your permissions"]
+        Data[("Apps, model<br/>and data sources")]
+        Log[("Error log and<br/>conversation monitor")]
+    end
+
+    Dev -->|"asks a question"| VSC
+    VSC <-->|"prompts, tool requests,<br/>answers"| LLM
+    VSC <-->|"lists and calls tools<br/>(MCP via stdio)"| MCP
+    MCP -->|"tool call"| WB
+    WB -->|"reads / writes"| Data
+    WB -->|"records every call<br/>and every error"| Log
+    WB -->|"tool result"| MCP
+```
+
+- The **LLM is connected to VS Code only**. It never talks to Power UI directly: it asks VS Code to
+  call a tool, and VS Code forwards the request to the MCP server.
+- The **workbench executes the tool** with the permissions of the operating-system user, who runs the
+  MCP server, and returns the result to VS Code.
+- The **workbench does the logging**: every call is recorded in the conversation monitor and
+  every error in the regular error log. The LLM and the IDE do not write these logs.
+
+## MCP servers and agents
+
+MCP servers are configured very similarly to [AI agents](../AI/Agents/index.md):
+
+| | AI agent | MCP server |
+| --- | --- | --- |
+| Configured in | **Administration → AI** | **Administration → AI → MCP Servers** |
+| Versions | Yes - enable a version to publish changes | Yes - enable a version to publish changes |
+| [Tools](../AI/Tools/index.md) | Yes | Yes - the same tool prototypes |
+| [Skills](../AI/Skills/index.md) | Yes | Yes - only their tools are used |
+| Instructions | Yes, with [concepts](../AI/Concepts/index.md) as placeholders | Yes, but static text without placeholders |
+| LLM connection | Required | Not needed - the LLM runs in the client |
+| Who talks to the LLM | The agent | The client (VS Code, PhpStorm, ...) |
+
+## Contents
+
+- [Creating MCP servers](Creating_MCP_servers.md) - configure the tools, instructions and monitoring of an endpoint
+- [Using CLI MCP servers](Using_CLI_MCP_servers.md) - connect VS Code or PhpStorm to an endpoint
+- [Testing MCP servers](Testing_MCP_Servers.md) - check what an endpoint offers
+- [Development documentation](../Development/MCP/index.md) - architecture, logging and automated tests
+
+## Finding errors
+
+If a tool fails, its result in the client contains a `Log ID`. Search for it in the Power UI error
+monitor to see the full details. See [Creating MCP servers](Creating_MCP_servers.md#review-calls-and-errors).

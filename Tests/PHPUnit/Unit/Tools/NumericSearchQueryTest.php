@@ -57,7 +57,7 @@ class NumericSearchQueryTest extends TestCase
             'DEBUG.LIVE_CLASS_AUTOLOADER' => false
         ]);
         return new ModelSearchTool($workbench, new UxonObject([
-            'name' => 'SearchModelComponents',
+            'name' => 'SearchModel',
             'arguments' => [
                 $queryOverrides,
                 ['data_type' => ['alias' => StringDataType::class]]
