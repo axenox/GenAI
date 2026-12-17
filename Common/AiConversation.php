@@ -199,17 +199,8 @@ class AiConversation implements AiConversationInterface
     protected function updateConversationData(array $values) : DataSheetInterface
     {
         $conversationData = $this->getConversationData();
-        $updateSheet = $conversationData->extractSystemColumns();
+        $updateSheet = $conversationData->extractSystemColumns(false, false);
         $updateSheet->setRowValues(0, $values, true, true);
-        // Related and aggregated UIDs describe the read result, not conversation write targets.
-        foreach ($updateSheet->getColumns() as $column) {
-            $attribute = $column->getAttribute();
-            if ($column->hasAggregator()
-                || ! $attribute->getRelationPath()->isEmpty()
-                || (! $attribute->isWritable() && ! $attribute->isSystem())) {
-                $updateSheet->getColumns()->remove($column);
-            }
-        }
         if ($updateSheet->dataUpdate(false) !== 1) {
             throw new AiConversationNotFoundError('Conversation no longer available.');
         }
