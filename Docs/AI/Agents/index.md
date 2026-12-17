@@ -71,7 +71,7 @@ attachments.
 LLM usage belongs only to messages representing LLM responses. MCP calls do not manufacture
 model names, tokens or cost. Tool errors remain deliverable results, with correlated standalone
 error entries for inspection. Each tool warning also creates a correlated standalone `warning`
-message, without error feedback or an error log ID. Warning-only results remain successful unless
+message, without an error log ID. Warning-only results remain successful unless
 the call was rejected.
 Operational logging or delivery errors do not change a tool's execution outcome.
 
@@ -79,6 +79,9 @@ Warning and error counters count only separate messages with the corresponding r
 diagnostics embedded in tool-result JSON. Existing separate diagnostic messages remain counted;
 warnings retained only in JSON are not backfilled automatically. History migrations retain result
 errors and warnings for replay, not for counter calculation.
+
+Errors never rate a conversation automatically. Ratings and rating feedback are set only manually by
+users and admins; use the error counters to find conversations with errors.
 
 Run history migrations with conversation writers stopped. Reliably matched legacy tool-request
 and result pairs become one row: the result UID and `MESSAGE` stay unchanged, while `DATA`

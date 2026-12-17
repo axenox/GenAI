@@ -78,7 +78,7 @@ Anhaenge der Antwort gespeichert.
 LLM-Verbrauch gehoert ausschliesslich zu Nachrichten mit LLM-Antworten. MCP-Aufrufe erhalten
 keine erfundenen Modellnamen, Tokenzahlen oder Kosten. Tool-Fehler bleiben auslieferbare
 Ergebnisse mit zugeordneten separaten Fehlereintraegen. Jede Tool-Warnung erzeugt ebenfalls eine
-zugeordnete separate `warning`-Nachricht, ohne Fehlerbewertung oder Fehlerprotokoll-ID.
+zugeordnete separate `warning`-Nachricht, ohne Fehlerprotokoll-ID.
 Reine Warnungen gelten als erfolgreich,
 ausser wenn der Aufruf abgewiesen wurde. Protokollierungs- und Auslieferungsfehler aendern das
 Ausfuehrungsergebnis nicht.
@@ -87,6 +87,10 @@ Warnungs- und Fehlerzaehler zaehlen nur separate Nachrichten mit der entsprechen
 niemals Diagnosen im Tool-Ergebnis-JSON. Vorhandene separate Diagnosen werden weiterhin gezaehlt;
 nur im JSON gespeicherte Warnungen werden nicht automatisch nachgetragen. Verlaufsmigrationen
 erhalten Ergebnisfehler und -warnungen fuer die Rekonstruktion, nicht fuer die Zaehlerberechnung.
+
+Fehler bewerten eine Konversation nie automatisch. Bewertung und Bewertungs-Feedback werden nur
+manuell von Benutzern und Admins gesetzt; Konversationen mit Fehlern lassen sich ueber die
+Fehlerzaehler finden.
 
 Verlaufsmigrationen nur bei gestoppten Konversationsschreibern ausfuehren. Eindeutig zugeordnete
 alte Tool-Anfragen und Ergebnisse werden zu einer Zeile zusammengefasst: Ergebnis-UID und

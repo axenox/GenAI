@@ -62,7 +62,7 @@ php vendor/bin/phpunit -c vendor/axenox/genai/phpunit.xml.dist --testsuite integ
 
 `ConversationErrorFeedbackTest` benoetigt zusaetzlich PostgreSQL als Konversationsspeicher und
 dieselbe Einstellung `GENAI_TEST_HANDLER`. Der Test laedt eine Konversation vor dem Speichern
-zweier Fehler erneut, prueft Feedback und Bewertung, schliesst Schreibzugriffe auf die
+zweier Fehler erneut, prueft, dass Feedback und Bewertung unveraendert bleiben, schliesst Schreibzugriffe auf die
 Agentenversion aus und laedt die urspruengliche Diagnose mit ihrer Log-ID. Bei anderen
 Datenbanksystemen wird er explizit uebersprungen. Aufruf im GenAI-Paketverzeichnis:
 

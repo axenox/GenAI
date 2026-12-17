@@ -883,7 +883,6 @@ class AiConversation implements AiConversationInterface
                                 ['diagnostic_id' => $diagnostic['id']],
                                 ['ERROR_LOG_ID' => $error->getId()]
                             )->getUid();
-                            $this->saveErrorFeedback($text);
                         } catch (\Throwable $loggingError) {
                             $this->reportOperationalError($loggingError);
                         }
@@ -1084,27 +1083,7 @@ class AiConversation implements AiConversationInterface
         }
         $this->logException($error);
         $this->saveMessage(new DiagnosticMessage(AiMessageTypeDataType::ERROR, $error->getMessage()), [], ['ERROR_LOG_ID' => $error->getId()]);
-        $this->saveErrorFeedback($error->getMessage());
         return $error;
-    }
-
-    /**
-     * Preserves automatic feedback for real errors without overwriting an existing rating.
-     * 
-     * @throws AiConversationNotFoundError
-     * @param string $message
-     * @return void
-     */
-    private function saveErrorFeedback(string $message) : void
-    {
-        $sheet = $this->getConversationData();
-        $feedback = trim((string) $sheet->getCellValue('RATING_FEEDBACK', 0));
-        $feedback .= ($feedback === '' ? '' : "\n\n") . 'Error: ' . StringDataType::truncate($message, 500, true, false, true);
-        $values = ['RATING_FEEDBACK' => $feedback];
-        if ($sheet->getCellValue('RATING', 0) === null || $sheet->getCellValue('RATING', 0) === '') {
-            $values['RATING'] = 1;
-        }
-        $this->updateConversationData($values);
     }
 
     /**

@@ -13,30 +13,29 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Regresses error feedback on restored PostgreSQL conversations without contacting an LLM.
+ * Regresses error persistence on restored PostgreSQL conversations without contacting an LLM.
  */
 class ConversationErrorFeedbackTest extends TestCase
 {
     /**
-     * Covers preservation of an existing rating and automatic rating of an unrated conversation.
+     * Errors must never change the rating, whether the conversation is rated or not.
      *
-     * @return iterable<string,array{int|null,int}>
+     * @return iterable<string,array{int|null}>
      */
     public static function ratings() : iterable
     {
-        yield 'rated' => [4, 4];
-        yield 'unrated' => [null, 1];
+        yield 'rated' => [4];
+        yield 'unrated' => [null];
     }
 
     /**
-     * Feedback updates must not write an agent version or mask the diagnostic that caused them.
+     * Saving errors must not write an agent version, rate the conversation or mask the diagnostic.
      *
      * @param int|null $rating
-     * @param int $expectedRating
      * @return void
      */
     #[DataProvider('ratings')]
-    public function testRestoredConversationKeepsErrorAndAgentVersion(?int $rating, int $expectedRating) : void
+    public function testRestoredConversationKeepsErrorAndAgentVersion(?int $rating) : void
     {
         $selector = getenv('GENAI_TEST_HANDLER');
         if ($selector === false || $selector === '') {
@@ -77,13 +76,10 @@ class ConversationErrorFeedbackTest extends TestCase
             } finally {
                 $counter->stop();
             }
-            self::assertSame(0, (int) $counter->getWrites(), 'Saving feedback must never write an agent version.');
+            self::assertSame(0, (int) $counter->getWrites(), 'Saving errors must never write an agent version.');
             $sheet->dataRead();
-            self::assertSame($expectedRating, (int) $sheet->getCellValue('RATING', 0));
-            self::assertSame(
-                "Existing feedback\n\nError: Recursive tool-call limit regression\n\nError: Second error regression",
-                $sheet->getCellValue('RATING_FEEDBACK', 0)
-            );
+            self::assertSame($rating, $sheet->getCellValue('RATING', 0) === null || $sheet->getCellValue('RATING', 0) === '' ? null : (int) $sheet->getCellValue('RATING', 0));
+            self::assertSame('Existing feedback', $sheet->getCellValue('RATING_FEEDBACK', 0));
             foreach (['AI_AGENT', 'AI_AGENT_VERSION_NO', 'AGENT_VERSION__UID', 'AGENT_VERSION__MODIFIED_ON'] as $alias) {
                 self::assertSame($before[$alias], $sheet->getCellValue($alias, 0), $alias . ' must remain unchanged.');
             }

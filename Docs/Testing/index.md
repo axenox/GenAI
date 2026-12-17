@@ -58,7 +58,7 @@ php vendor/bin/phpunit -c vendor/axenox/genai/phpunit.xml.dist --testsuite integ
 
 `ConversationErrorFeedbackTest` additionally requires PostgreSQL conversation storage and the
 same `GENAI_TEST_HANDLER` setting. It restores a conversation before saving two errors, checks
-feedback and rating persistence, verifies that no agent-version writes occur, and reloads the
+feedback and rating stay unchanged, verifies that no agent-version writes occur, and reloads the
 original diagnostic with its log ID. It skips explicitly on other database engines.
 From the GenAI package directory:
 

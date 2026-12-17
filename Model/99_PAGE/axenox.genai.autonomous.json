@@ -470,7 +470,7 @@
                                                         }
                                                     },
                                                     {
-                                                        "attribute_alias": "AI_MESSAGE__ROLE:COUNT_IF(== ERROR)",
+                                                        "attribute_alias": "ERROR_COUNT",
                                                         "caption": "E.",
                                                         "hint": "Number of errors in the conversation",
                                                         "cell_widget": {

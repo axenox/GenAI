@@ -100,9 +100,7 @@ class ConversationPersistenceTest extends TestCase
             self::assertSame('isolated-row-test', $sheet->getCellValue('TOPIC_ID', 0));
             self::assertSame(json_decode($data, true), json_decode($sheet->getCellValue('DATA', 0), true));
             self::assertSame(4, (int) $sheet->getCellValue('RATING', 0));
-            self::assertStringStartsWith('Existing feedback', $sheet->getCellValue('RATING_FEEDBACK', 0));
-            self::assertStringContainsString('isolated row test first error', $sheet->getCellValue('RATING_FEEDBACK', 0));
-            self::assertStringContainsString('isolated row test second error', $sheet->getCellValue('RATING_FEEDBACK', 0));
+            self::assertSame('Existing feedback', $sheet->getCellValue('RATING_FEEDBACK', 0));
             self::assertSame([0, 1, 2], array_map(static fn($message) => $message->getSequenceNumber(), $restored->getMessages()));
             $this->expectException(RuntimeException::class);
             $this->expectExceptionMessage('Conversation source does not match the caller.');
@@ -414,9 +412,8 @@ class ConversationPersistenceTest extends TestCase
                 $feedback->getColumns()->addMultiple(['RATING', 'RATING_FEEDBACK', 'ERROR_COUNT', 'WARNING_COUNT']);
                 $feedback->getFilters()->addConditionFromString('UID', $conversationId, ComparatorDataType::EQUALS);
                 $feedback->dataRead();
-                self::assertSame(1, (int) $feedback->getCellValue('RATING', 0));
-                self::assertStringContainsString('first error', $feedback->getCellValue('RATING_FEEDBACK', 0));
-                self::assertStringContainsString('second error', $feedback->getCellValue('RATING_FEEDBACK', 0));
+                self::assertEmpty($feedback->getCellValue('RATING', 0), 'Errors must not rate a conversation.');
+                self::assertEmpty($feedback->getCellValue('RATING_FEEDBACK', 0), 'Errors must not write feedback.');
                 self::assertSame(2, (int) $feedback->getCellValue('ERROR_COUNT', 0));
                 self::assertSame(1, (int) $feedback->getCellValue('WARNING_COUNT', 0));
                 unset($handler, $conversation, $messages, $storedCalls, $query, $connector, $requestAdapter, $rows);
